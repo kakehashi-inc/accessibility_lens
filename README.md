@@ -105,6 +105,11 @@ yarn dist:win
 
 macOS packages contain only the Universal native binary and Metal shader. Windows packages contain only the Windows x64 sidecar and HLSL shader. Electron outputs such as `dist/`, `release/`, installers, DMGs, and ZIP files are not tracked. Native source, shaders, build scripts, and completed native binaries are tracked.
 
+Build release artifacts on their target OS. Run `dist:win` on Windows; it includes only the Windows `.exe`, whose execution
+does not depend on a POSIX executable bit. Run `dist:mac` on macOS; it packages and signs only the macOS native binary after
+the native build sets mode `755`. A future `dist:linux` must likewise run on Linux and package only a Linux native binary with
+mode `755` after that implementation exists.
+
 The future-facing `yarn dist:linux` and `yarn release:linux` commands are retained, but must not be used for an official release until the Linux native implementation is complete.
 
 ### macOS signing and notarization
@@ -151,6 +156,8 @@ This workspace has passed TypeScript and ESLint checks, 34 Vitest tests, all Go 
 
 On macOS hardware, the complete Electron integration was exercised by selecting a color-vision condition from Settings. The native presentation surface appeared, followed SimulationWindow movement and resize, remained aligned while Settings snapped to the right, and passed a click in the simulation area through to the application underneath. Shader pixel correctness, the complete maximize/minimize/quit icon sequences, and multiple displays remain unverified.
 
+`dist:mac` produced x64 and arm64 DMG/ZIP artifacts. Both apps retained mode `755` and both x86_64/arm64 slices for the Universal native binary, and both passed Developer ID signature verification. The packaged arm64 app launched its bundled native sidecar and quit without leaving processes. Notarization was not performed because notarization credentials were not configured.
+
 The following still require verification on the target systems:
 
 - Direct-Go WGC/D3D11/HLSL execution on Windows 11 hardware
@@ -158,7 +165,7 @@ The following still require verification on the target systems:
 - Mixed DPI/Retina displays, monitor hot-plug, and mixed refresh rates
 - HLSL/Metal reference-image comparison
 - FPS, latency, drops, CPU/GPU, and memory at Full HD, QHD, 4K, and Retina resolutions
-- Complete signed/notarized macOS packages and Windows installer execution
+- macOS notarization and post-notarization Gatekeeper assessment; Windows installer execution
 
 Unverified hardware behavior is not reported as verified. See [Documents/testing.md](Documents/testing.md) for reproducible procedures and the current classification.
 

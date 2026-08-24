@@ -15,12 +15,19 @@ present under native build output. A regular `yarn build` never recompiles nativ
 
 ## Platform artifacts
 
-- Windows packages include only the Windows x64 Go executable and HLSL source.
+- `dist:win` packages only the Windows x64 Go executable and HLSL source. A Windows `.exe` does not depend on the POSIX
+  executable bit; its execution is governed by Windows and the destination filesystem ACLs.
 - macOS x64 and arm64 native executables are built separately and merged with `lipo` into a Universal 2 executable. Packages
-  include only that macOS native executable and Metal library/assets.
+  include only that macOS native executable and Metal source. The native build sets mode `0755` before packaging, and
+  electron-builder treats it as an additional signed binary.
 - Electron artifacts use `accessibility_lens-${version}-${os}-${arch}...`; Windows executable is `accessibility_lens`.
 - Native source and completed native binaries are committed. Electron `dist/`, `release/`, installers, DMGs, archives, and zips
   remain ignored.
+
+Release artifacts are built on their target OS: `dist:win` on Windows and `dist:mac` on macOS. This prevents a Windows checkout
+from being responsible for macOS/Linux executable mode or signing metadata. When Linux native support is implemented,
+`dist:linux` must run on Linux, package only the Linux native binary and shaders, and verify mode `0755` in the packaged result.
+The retained Linux configuration does not currently include a native executable.
 
 ## Release gates
 

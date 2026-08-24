@@ -66,6 +66,11 @@ package behavior. Record the same performance metrics.
   executable and does not load a project bridge DLL.
 - Electron development startup created the main process, GPU process, both application renderers, detached DevTools, and the
   native sidecar.
+- `yarn dist:mac` generated x64 and arm64 DMG/ZIP artifacts. Both packaged apps contain only the Universal
+  `darwin-universal/accessibility_lens_native` and Metal shader under their native resource directory. The executable retained
+  mode `0755`, `lipo` reported x86_64 and arm64 slices, and strict deep code-signature verification passed for both apps.
+- The packaged arm64 app launched its packaged native sidecar and quit without residual main, helper, or native processes.
+  Notarization was skipped because notarization credentials were not configured.
 
 ### Unverified
 
@@ -73,5 +78,5 @@ package behavior. Record the same performance metrics.
 - Double-click, right-click, wheel, scroll, and drag passthrough; maximize/restore; minimize/restore; and quit-icon shutdown.
 - Mixed-monitor DPI/Retina behavior, hot-plug recovery, refresh mismatch, and cross-display interactions.
 - Reference-image equality across HLSL and Metal.
-- Full signed/notarized macOS package and Windows installer execution.
+- macOS notarization and post-notarization Gatekeeper assessment; Windows installer execution.
 - Full HD/QHD/4K/Retina capture FPS, presentation FPS, latency, drops, CPU, GPU, and memory measurements.

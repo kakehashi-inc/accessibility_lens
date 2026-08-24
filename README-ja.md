@@ -105,6 +105,11 @@ yarn dist:win
 
 macOS配布物にはUniversal nativeとMetal shaderだけを、Windows配布物にはWindows x64 sidecarとHLSL shaderだけを含めます。Electron生成物の `dist/`、`release/`、installer、DMG、ZIP等はGit管理しません。native source、shader、build script、完成済みnative binaryはGit管理します。
 
+配布物は対象OS上で生成します。`dist:win`はWindowsで実行し、Windows用 `.exe`だけを同梱します。Windowsの
+`.exe`はPOSIXの実行permissionに依存しません。`dist:mac`はmacOSで実行し、build時に`755`へ設定したmacOS
+nativeだけを同梱・署名します。将来の`dist:linux`もLinux上で実行し、Linux native実装後にLinux用binaryだけを
+`755`で同梱します。
+
 将来用の `yarn dist:linux` と `yarn release:linux` は保持していますが、Linux native実装が完成するまで正式配布には使用しません。
 
 ### macOS署名・公証
@@ -151,6 +156,8 @@ scripts/                      # release helperと一時調査script
 
 macOS実機のElectron統合状態では、設定ドロップダウンから色覚条件を選択してnative presentation surfaceが表示されること、そのsurfaceがSimulationWindowの移動・サイズ変更へ追従すること、Settingsの右スナップ、および表示面中央のmouse-throughを確認しました。shader出力のpixel正当性、最大化・最小化・終了iconの一連操作、複数モニターは未確認です。
 
+`dist:mac`ではx64/arm64のDMG・ZIPを生成し、両appでUniversal nativeの`755`、x86_64/arm64両slice、Developer ID署名を確認しました。packaged arm64 appは同梱nativeを起動し、終了後にprocessを残しませんでした。公証資格情報が未設定だったためnotarizationは未実施です。
+
 次は対象OS実機での確認が必要です。
 
 - Windows 11実機でのGo製WGC/D3D11/HLSL実行
@@ -158,7 +165,7 @@ macOS実機のElectron統合状態では、設定ドロップダウンから色�
 - mixed DPI/Retina、monitor hot-plug、複数refresh rate
 - HLSL/Metal reference-image比較
 - 4K/Retinaを含むFPS、latency、drop、CPU/GPU、memory測定
-- 完全な署名・公証済みmacOS packageとWindows installer
+- macOS notarizationと公証後のGatekeeper確認、Windows installer実行
 
 実機未確認事項を確認済みとは扱いません。再現可能な手順と最新の区分は [Documents/testing.md](Documents/testing.md) を参照してください。
 
