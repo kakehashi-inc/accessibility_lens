@@ -1,56 +1,77 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { CssBaseline, Box, Typography } from '@mui/material';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { CssBaseline, GlobalStyles } from '@mui/material';
+import { ThemeProvider } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import './i18n/config';
-import TitleBar from './components/TitleBar';
+import SettingsView from './components/SettingsView';
+import SimulationView from './components/SimulationView';
 import UpdateNotifier from './components/UpdateNotifier';
-import type { AppInfo } from '@shared/types';
+import { useAppStore } from './store/app-store';
+import { appTheme } from './theme';
+
+const windowKind = new URLSearchParams(window.location.search).get('window') === 'settings' ? 'settings' : 'simulation';
+const simulationSurface = windowKind === 'simulation';
 
 function App() {
     const { i18n } = useTranslation();
-    const [info, setInfo] = React.useState<AppInfo | undefined>(undefined);
+    const initialized = useAppStore(state => state.initialized);
+    const initialize = useAppStore(state => state.initialize);
+    const languagePreference = useAppStore(state => state.settings?.language);
+    const systemLanguage = useAppStore(state => state.systemLanguage);
 
-    // アプリ情報を初期化
     React.useEffect(() => {
-        window.dfapp.getAppInfo().then(appInfo => {
-            setInfo(appInfo);
-            i18n.changeLanguage(appInfo.language);
+        void initialize().then(bootstrap => {
+            void i18n.changeLanguage(bootstrap.language);
         });
-    }, [i18n]);
+    }, [i18n, initialize]);
 
-    const muiTheme = React.useMemo(
-        () => createTheme({ palette: { mode: (info?.theme ?? 'light') as 'light' | 'dark' } }),
-        [info?.theme]
-    );
+    React.useEffect(() => {
+        if (!languagePreference) return;
+        void i18n.changeLanguage(languagePreference === 'system' ? systemLanguage : languagePreference);
+    }, [i18n, languagePreference, systemLanguage]);
+
+    if (!initialized) return null;
 
     return (
-        <ThemeProvider theme={muiTheme}>
-            <CssBaseline />
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-                <TitleBar info={info} />
-                <Box
-                    sx={{
-                        flexGrow: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        bgcolor: 'background.default',
-                    }}
-                >
-                    <Typography variant='h2' sx={{ fontWeight: 300, color: 'text.primary' }}>
-                        Hello Electron
-                    </Typography>
-                </Box>
-            </Box>
-            <UpdateNotifier />
-        </ThemeProvider>
+        <>
+            {windowKind === 'settings' ? <SettingsView /> : <SimulationView />}
+            {windowKind === 'settings' && <UpdateNotifier />}
+        </>
     );
 }
 
 const container = document.getElementById('root');
 if (container) {
-    const root = createRoot(container);
-    root.render(<App />);
+    createRoot(container).render(
+        <React.StrictMode>
+            <ThemeProvider theme={appTheme} defaultMode='system'>
+                <CssBaseline enableColorScheme />
+                <GlobalStyles
+                    styles={{
+                        html: {
+                            width: '100%',
+                            height: '100%',
+                            overflow: 'hidden',
+                            ...(simulationSurface && { backgroundColor: 'transparent !important' }),
+                        },
+                        body: {
+                            width: '100%',
+                            height: '100%',
+                            margin: 0,
+                            overflow: 'hidden',
+                            ...(simulationSurface && { backgroundColor: 'transparent !important' }),
+                        },
+                        '#root': {
+                            width: '100%',
+                            height: '100%',
+                            ...(simulationSurface && { backgroundColor: 'transparent' }),
+                        },
+                        '*': { boxSizing: 'border-box' },
+                    }}
+                />
+                <App />
+            </ThemeProvider>
+        </React.StrictMode>
+    );
 }

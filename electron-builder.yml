@@ -1,17 +1,17 @@
-appId: com.developapp.app
-productName: Develop App
+appId: com.accessibilitylens.app
+productName: Accessibility Lens
 directories:
   output: release
   buildResources: build
-artifactName: "developapp-${version}-${os}-${arch}.${ext}"
+artifactName: "accessibility_lens-${version}-${os}-${arch}.${ext}"
 afterAllArtifactBuild: scripts/zip-portable.js
 portable:
-  artifactName: "developapp-${version}-${os}-${arch}-portable.${ext}"
+  artifactName: "accessibility_lens-${version}-${os}-${arch}-portable.${ext}"
   buildUniversalInstaller: false
 publish:
   provider: github
   owner: kakehashi-inc
-  repo: develop_app
+  repo: accessibility_lens
   releaseType: draft
 releaseInfo:
   releaseName: "v${version}"
@@ -37,19 +37,22 @@ files:
 
 win:
   icon: public/icon.ico
-  executableName: developapp
+  executableName: accessibility_lens
+  extraResources:
+    - from: native/bin/win32-x64/accessibility_lens_native.exe
+      to: native/win32-x64/accessibility_lens_native.exe
+    - from: native/shaders/accessibility_lens.hlsl
+      to: native/win32-x64/shaders/accessibility_lens.hlsl
   target:
     - target: nsis
       arch:
         - x64
-        - arm64
     - target: portable
       arch:
         - x64
-        - arm64
 
 nsis:
-  shortcutName: Develop App
+  shortcutName: Accessibility Lens
   buildUniversalInstaller: false
   oneClick: false
   perMachine: false
@@ -59,13 +62,22 @@ nsis:
   deleteAppDataOnUninstall: true
 
 mac:
-  category: public.app-category.developer-tools
+  category: public.app-category.utilities
   icon: public/icon.png
   hardenedRuntime: true
   gatekeeperAssess: false
   notarize: true
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
+  binaries:
+    - Contents/Resources/native/darwin-universal/accessibility_lens_native
+  extendInfo:
+    NSScreenCaptureUsageDescription: Accessibility Lens needs Screen Recording access to simulate the selected screen region.
+  extraResources:
+    - from: native/bin/darwin-universal/accessibility_lens_native
+      to: native/darwin-universal/accessibility_lens_native
+    - from: native/shaders/accessibility_lens.metal
+      to: native/darwin-universal/shaders/accessibility_lens.metal
   target:
     - target: dmg
       arch:
@@ -78,7 +90,7 @@ mac:
 
 linux:
   icon: public/icon.png
-  category: Development
+  category: Utility
   target:
     - target: AppImage
       arch:
@@ -94,6 +106,6 @@ linux:
         - arm64
   desktop:
     entry:
-      Name: Develop App
-      Comment: "Develop App."
-      Categories: Development;
+      Name: Accessibility Lens
+      Comment: "Accessibility Lens."
+      Categories: Utility;

@@ -26,6 +26,7 @@ let downloadRequested = false;
 // quitAndInstall を呼んでインストール (更新器による終了・再起動) に入ったかどうか。
 // true の間は window-all-closed の app.quit() を抑止し、終了処理が更新器と競合しないようにする。
 let installingUpdate = false;
+let beforeUpdateInstall: (() => Promise<void>) | null = null;
 
 function broadcastState(next: UpdateState) {
     currentState = next;
@@ -149,16 +150,24 @@ export function isInstallingUpdate(): boolean {
     return installingUpdate;
 }
 
+export function setBeforeUpdateInstall(handler: () => Promise<void>): void {
+    beforeUpdateInstall = handler;
+}
+
 export function quitAndInstall(): void {
-    if (isUpdaterDisabled) return;
+    if (isUpdaterDisabled || installingUpdate) return;
     // インストール中は window-all-closed の app.quit() を抑止し、終了・再起動を更新器へ委ねる。
     // (自前でウィンドウを閉じると終了ハンドラが更新器の終了・再起動より先に走り競合し得る)
     installingUpdate = true;
-    setImmediate(() => {
-        // ウィンドウは自前で閉じない。isSilent=false, isForceRunAfter=true でインストール後に再起動する。
-        // ステージングは autoInstallOnAppQuit=true により既に完了しているため、ここは同期的に進む。
-        autoUpdater.quitAndInstall(false, true);
-    });
+    void (beforeUpdateInstall?.() ?? Promise.resolve())
+        .catch(error => console.error('[updater] pre-install shutdown failed:', error))
+        .finally(() => {
+            setImmediate(() => {
+                // ウィンドウは自前で閉じない。isSilent=false, isForceRunAfter=true でインストール後に再起動する。
+                // ステージングは autoInstallOnAppQuit=true により既に完了しているため、ここは同期的に進む。
+                autoUpdater.quitAndInstall(false, true);
+            });
+        });
 }
 
 /**

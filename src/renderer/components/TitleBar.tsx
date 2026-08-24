@@ -27,7 +27,7 @@ export default function TitleBar({ info }: Props) {
         >
             <Box sx={{ flexGrow: 1, ml: isMac ? 10 : 0, display: 'flex', alignItems: 'baseline', gap: 1 }}>
                 <Typography variant='body1' sx={{ fontWeight: 500, fontSize: '0.95rem' }}>
-                    Default App
+                    Accessibility Lens
                 </Typography>
                 {info?.version && (
                     <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
@@ -42,7 +42,7 @@ export default function TitleBar({ info }: Props) {
                     <>
                         <IconButton
                             size='medium'
-                            onClick={() => window.dfapp.minimize()}
+                            onClick={() => window.accessibility_lens.minimize()}
                             sx={{
                                 borderRadius: 0,
                                 width: 48,
@@ -56,7 +56,7 @@ export default function TitleBar({ info }: Props) {
                         <IconButton
                             size='medium'
                             onClick={async () => {
-                                await window.dfapp.maximizeOrRestore();
+                                await window.accessibility_lens.maximizeOrRestore();
                             }}
                             sx={{
                                 borderRadius: 0,
@@ -70,7 +70,7 @@ export default function TitleBar({ info }: Props) {
                         </IconButton>
                         <IconButton
                             size='medium'
-                            onClick={() => window.dfapp.close()}
+                            onClick={() => window.accessibility_lens.close()}
                             sx={{
                                 borderRadius: 0,
                                 width: 48,

@@ -1,0 +1,8 @@
+github.com/deploymenttheory/go-bindings-win32 v0.2.1 h1:mApZJdaGj636R5lLwSPIIdA+6hKPewtdg8VpePc5VBA=
+github.com/deploymenttheory/go-bindings-win32 v0.2.1/go.mod h1:UCwSCOc2LcmtnGEQFuhyDZ9pFjMdpxvOhR4MsjOji94=
+github.com/deploymenttheory/go-bindings-winrt v0.6.0 h1:wgM2t5ur6dgEZMiFD50lWmLpKxzpac0waK/FoXIXB/w=
+github.com/deploymenttheory/go-bindings-winrt v0.6.0/go.mod h1:9NHSiJJNrtzRHquQTrfpcPa5b0YYOpwNxBoHWh9i6eo=
+github.com/ebitengine/purego v0.11.0-alpha.6 h1:xZ7KkRHWH0O/DskwUkFfd6Y4X9vtth85b4iEmNDeIME=
+github.com/ebitengine/purego v0.11.0-alpha.6/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
+github.com/tmc/apple v0.6.18 h1:LqBbhPpK/u9umMAKeW5DQ4NJa89//odfp1j3cqCKYSM=
+github.com/tmc/apple v0.6.18/go.mod h1:2JgTfzQdQhX0loSpiOmxFxEMFm3BYDW6Bw9RvrSYgIg=

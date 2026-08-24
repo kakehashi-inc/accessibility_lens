@@ -1,16 +1,33 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcApi } from '../shared/ipc';
-import type { UpdateState } from '../shared/types';
+import type { AppSettings, NativeStatus, UpdateState } from '../shared/types';
 
-// IPCチャンネル定義（ランタイムでsharedからインポートを避けるためローカルコピー）
+/* eslint-disable no-console -- Main-process log forwarding is an existing development feature of this preload. */
+
+type SerializedConsoleArgument = {
+    type: 'error' | 'object' | 'primitive';
+    value?: string;
+    message?: string;
+    stack?: string;
+    name?: string;
+};
+
 const IPC_CHANNELS = {
     APP_GET_INFO: 'app:getInfo',
+    APP_GET_INITIAL_STATE: 'app:getInitialState',
     APP_SET_THEME: 'app:setTheme',
     APP_SET_LANGUAGE: 'app:setLanguage',
+    APP_OPEN_SCREEN_RECORDING_SETTINGS: 'app:openScreenRecordingSettings',
+    SETTINGS_SET: 'settings:set',
+    SETTINGS_CHANGED: 'settings:changed',
+    WINDOW_OPEN_SETTINGS: 'window:openSettings',
+    WINDOW_CLOSE_SETTINGS: 'window:closeSettings',
     WINDOW_MINIMIZE: 'window:minimize',
     WINDOW_MAXIMIZE_OR_RESTORE: 'window:maximizeOrRestore',
     WINDOW_CLOSE: 'window:close',
     WINDOW_IS_MAXIMIZED: 'window:isMaximized',
+    WINDOW_RESIZE: 'window:resizeSimulation',
+    NATIVE_STATUS_CHANGED: 'native:statusChanged',
     MAIN_CONSOLE: 'main:console',
     UPDATER_CHECK: 'updater:check',
     UPDATER_DOWNLOAD: 'updater:download',
@@ -20,100 +37,71 @@ const IPC_CHANNELS = {
 } as const;
 
 const api: IpcApi = {
-    async getAppInfo() {
-        return ipcRenderer.invoke(IPC_CHANNELS.APP_GET_INFO);
+    getAppInfo: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_INFO),
+    getInitialState: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_INITIAL_STATE),
+    setTheme: theme => ipcRenderer.invoke(IPC_CHANNELS.APP_SET_THEME, theme),
+    setLanguage: language => ipcRenderer.invoke(IPC_CHANNELS.APP_SET_LANGUAGE, language),
+    openScreenRecordingSettings: () => ipcRenderer.invoke(IPC_CHANNELS.APP_OPEN_SCREEN_RECORDING_SETTINGS),
+    setSettings: settings => ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SET, settings),
+    onSettingsChanged(listener: (settings: AppSettings) => void) {
+        const handler = (_event: Electron.IpcRendererEvent, settings: AppSettings) => listener(settings);
+        ipcRenderer.on(IPC_CHANNELS.SETTINGS_CHANGED, handler);
+        return () => ipcRenderer.removeListener(IPC_CHANNELS.SETTINGS_CHANGED, handler);
     },
-    async setTheme(theme) {
-        return ipcRenderer.invoke(IPC_CHANNELS.APP_SET_THEME, theme);
-    },
-    async setLanguage(language) {
-        return ipcRenderer.invoke(IPC_CHANNELS.APP_SET_LANGUAGE, language);
-    },
-    async minimize() {
-        return ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MINIMIZE);
-    },
-    async maximizeOrRestore() {
-        return ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MAXIMIZE_OR_RESTORE);
-    },
-    async isMaximized() {
-        return ipcRenderer.invoke(IPC_CHANNELS.WINDOW_IS_MAXIMIZED);
-    },
-    async close() {
-        return ipcRenderer.invoke(IPC_CHANNELS.WINDOW_CLOSE);
+    openSettings: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_OPEN_SETTINGS),
+    closeSettings: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_CLOSE_SETTINGS),
+    minimize: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MINIMIZE),
+    maximizeOrRestore: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MAXIMIZE_OR_RESTORE),
+    isMaximized: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_IS_MAXIMIZED),
+    close: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_CLOSE),
+    resizeSimulation: bounds => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_RESIZE, bounds),
+    onNativeStatusChanged(listener: (status: NativeStatus) => void) {
+        const handler = (_event: Electron.IpcRendererEvent, status: NativeStatus) => listener(status);
+        ipcRenderer.on(IPC_CHANNELS.NATIVE_STATUS_CHANGED, handler);
+        return () => ipcRenderer.removeListener(IPC_CHANNELS.NATIVE_STATUS_CHANGED, handler);
     },
     updater: {
-        async getState() {
-            return ipcRenderer.invoke(IPC_CHANNELS.UPDATER_GET_STATE);
-        },
-        async check() {
-            return ipcRenderer.invoke(IPC_CHANNELS.UPDATER_CHECK);
-        },
-        async download() {
-            return ipcRenderer.invoke(IPC_CHANNELS.UPDATER_DOWNLOAD);
-        },
-        async quitAndInstall() {
-            return ipcRenderer.invoke(IPC_CHANNELS.UPDATER_QUIT_AND_INSTALL);
-        },
+        getState: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATER_GET_STATE),
+        check: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATER_CHECK),
+        download: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATER_DOWNLOAD),
+        quitAndInstall: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATER_QUIT_AND_INSTALL),
         onStateChanged(listener: (state: UpdateState) => void) {
             const handler = (_event: Electron.IpcRendererEvent, state: UpdateState) => listener(state);
             ipcRenderer.on(IPC_CHANNELS.UPDATER_STATE_CHANGED, handler);
-            return () => {
-                ipcRenderer.removeListener(IPC_CHANNELS.UPDATER_STATE_CHANGED, handler);
-            };
+            return () => ipcRenderer.removeListener(IPC_CHANNELS.UPDATER_STATE_CHANGED, handler);
         },
     },
 };
 
-contextBridge.exposeInMainWorld('dfapp', api);
+contextBridge.exposeInMainWorld('accessibility_lens', api);
 
-// メインプロセスのコンソールメッセージを受信してDevToolsに転送
-ipcRenderer.on(
-    IPC_CHANNELS.MAIN_CONSOLE,
-    (
-        _event,
-        data: {
-            level: string;
-            args: Array<{ type: string; value?: string; message?: string; stack?: string; name?: string }>;
+ipcRenderer.on(IPC_CHANNELS.MAIN_CONSOLE, (_event, data: { level: string; args: SerializedConsoleArgument[] }) => {
+    const deserializedArgs = data.args.map(argument => {
+        if (argument.type === 'error') {
+            const error = new Error(argument.message ?? 'Unknown error');
+            if (argument.stack) error.stack = argument.stack;
+            if (argument.name) error.name = argument.name;
+            return error;
         }
-    ) => {
-        const { level, args } = data;
-        // DevTools出力用に引数をデシリアライズ
-        const deserializedArgs = args.map(arg => {
-            if (arg.type === 'error') {
-                const error = new Error(arg.message || 'Unknown error');
-                if (arg.stack) error.stack = arg.stack;
-                if (arg.name) error.name = arg.name;
-                return error;
-            } else if (arg.type === 'object') {
-                try {
-                    return JSON.parse(arg.value || '{}');
-                } catch {
-                    return arg.value;
-                }
-            } else {
-                return arg.value;
+        if (argument.type === 'object') {
+            try {
+                return JSON.parse(argument.value ?? '{}');
+            } catch {
+                return argument.value;
             }
-        });
-
-        // レンダラーコンソールに転送（DevToolsに表示される）
-        switch (level) {
-            case 'log':
-                console.log('[Main]', ...deserializedArgs);
-                break;
-            case 'error':
-                console.error('[Main]', ...deserializedArgs);
-                break;
-            case 'warn':
-                console.warn('[Main]', ...deserializedArgs);
-                break;
-            case 'info':
-                console.info('[Main]', ...deserializedArgs);
-                break;
-            case 'debug':
-                console.debug('[Main]', ...deserializedArgs);
-                break;
-            default:
-                console.log('[Main]', ...deserializedArgs);
         }
-    }
-);
+        return argument.value;
+    });
+
+    const method =
+        data.level === 'error'
+            ? console.error
+            : data.level === 'warn'
+              ? console.warn
+              : data.level === 'info'
+                ? console.info
+                : data.level === 'debug'
+                  ? console.debug
+                  : console.log;
+    method('[Main]', ...deserializedArgs);
+});
