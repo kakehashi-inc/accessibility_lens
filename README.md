@@ -8,17 +8,18 @@ Accessibility Lens is a desktop utility for reviewing a selected rectangular reg
 
 There is one simulation region. Only its Move control at the upper left, Settings control at the upper right, and Resize control at the lower right belong to Accessibility Lens; the rest lets you continue using the application underneath. Settings stays beside the simulation region and never covers it when opened or closed.
 
-Color vision, low vision, and visual field are independent choices that can be combined. Selecting None applies no transformation for that category. Each category includes named settings that are easy to share; changing a value preserves the current values and turns it into a custom setting. Each choice includes a scoped prevalence, related-condition rate, or other sourced occurrence reference to help teams judge its potential impact.
+Color vision, low vision, and visual field are independent choices that can be combined. Selecting None applies no transformation for that category. Color vision uses defined conditions, with adjustable severity only for anomalous trichromacy. Low vision and visual field include shareable named settings; changing a value preserves the current values and turns it into a custom setting. Each choice includes a scoped prevalence, related-condition rate, or other sourced occurrence reference to help teams judge its potential impact.
 
 This application is an accessibility review aid. It is not a medical diagnostic tool, a vision test, or an exact reproduction of any individual's perception.
 
 ## Features
 
 - Protan, Deutan, and Tritan dichromacy and anomalous trichromacy simulations, plus achromatic and monochromatic conditions
-- Named low-vision settings for reduced acuity, reduced contrast, glare, and cataract-oriented review
+- Named low-vision settings for reduced acuity, reduced contrast, glare, cataract, glaucoma, age-related macular degeneration,
+  and retinitis pigmentosa
 - Tunnel vision, peripheral loss, central loss, and scotoma visual-field settings
 - Combinations of color-vision, low-vision, and visual-field conditions
-- Shareable named color-vision, low-vision, and visual-field settings with custom adjustments
+- Defined color-vision conditions and shareable named/custom low-vision and visual-field settings
 - Occurrence references inside each group’s choices
 - Japanese, English, System Default, and persisted language preference
 - Mouse passthrough for using applications underneath the simulation region

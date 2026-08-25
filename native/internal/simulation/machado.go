@@ -93,6 +93,19 @@ func Uniforms(simulationID string, severity float64) (Matrix, int32) {
 	}
 }
 
+func EffectiveStrength(simulationID string, severity float64) float32 {
+	severity = math.Max(0, math.Min(1, severity))
+	switch simulationID {
+	case "protanomaly", "deuteranomaly", "tritanomaly":
+		return float32(severity)
+	case "protanopia", "deuteranopia", "tritanopia", "achromatopsia", "rod-monochromacy",
+		"cone-monochromacy", "blue-cone-monochromacy":
+		return 1
+	default:
+		return 0
+	}
+}
+
 func FieldMode(mode string) int32 {
 	switch mode {
 	case "tunnel":

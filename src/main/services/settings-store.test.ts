@@ -28,7 +28,6 @@ describe('SettingsStore', () => {
             language: 'ja' as const,
             simulation: {
                 ...DEFAULT_SETTINGS.simulation,
-                colorVisionPreset: 'custom' as const,
                 colorVision: 'protanomaly' as const,
                 severity: 0.25,
             },

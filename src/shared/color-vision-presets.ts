@@ -1,12 +1,12 @@
-import type { ColorVisionPresetId, ColorVisionSimulationId } from './types';
+import type { ColorVisionSimulationId } from './types';
 
 const COLOR_VISION_PRESET_STRENGTH: Readonly<Record<ColorVisionSimulationId, number>> = {
-    none: 0.6,
-    protanomaly: 0.6,
+    none: 0,
+    protanomaly: 0.5,
     protanopia: 1,
-    deuteranomaly: 0.6,
+    deuteranomaly: 0.5,
     deuteranopia: 1,
-    tritanomaly: 0.6,
+    tritanomaly: 0.5,
     tritanopia: 1,
     achromatopsia: 1,
     'rod-monochromacy': 1,
@@ -14,7 +14,7 @@ const COLOR_VISION_PRESET_STRENGTH: Readonly<Record<ColorVisionSimulationId, num
     'blue-cone-monochromacy': 1,
 };
 
-export function colorVisionParametersForPreset(preset: Exclude<ColorVisionPresetId, 'custom'>): {
+export function colorVisionParametersForPreset(preset: ColorVisionSimulationId): {
     colorVision: ColorVisionSimulationId;
     severity: number;
 } {
@@ -24,17 +24,6 @@ export function colorVisionParametersForPreset(preset: Exclude<ColorVisionPreset
     };
 }
 
-export function editableColorVisionModel(simulationId: ColorVisionSimulationId): ColorVisionSimulationId {
-    switch (simulationId) {
-        case 'none':
-            return 'protanomaly';
-        case 'protanopia':
-            return 'protanomaly';
-        case 'deuteranopia':
-            return 'deuteranomaly';
-        case 'tritanopia':
-            return 'tritanomaly';
-        default:
-            return simulationId;
-    }
+export function isAdjustableColorVision(simulationId: ColorVisionSimulationId): boolean {
+    return simulationId === 'protanomaly' || simulationId === 'deuteranomaly' || simulationId === 'tritanomaly';
 }

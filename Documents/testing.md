@@ -4,17 +4,41 @@
 
 The test suite covers:
 
-- settings schema migration, corruption fallback, and atomic persistence;
-- deterministic low-vision and visual-field presets, custom-state normalization, defensive copies, and active-simulation detection;
+- settings schema migration, including removal of color Custom, corruption fallback, and atomic persistence;
+- deterministic low-vision and visual-field presets, custom-state normalization, defensive copies, and
+  active-simulation detection;
 - combined Simulation/Settings bounds, right-side layout, and display selection;
 - logical DIP to display-local and absolute physical-pixel intersections across mixed scale factors;
 - main-process hit testing for Move, Settings, Resize, and passthrough regions;
 - native command/response envelope validation and Go lifecycle/parameter validation;
 - simulation parameter ranges and stable IDs;
-- Machado published matrices/adjacent severity interpolation and HLSL/Metal constant/pass-order parity;
-- prevalence record validation and locale-key parity.
+- Machado published matrices/adjacent severity interpolation, fixed-condition strength enforcement, and HLSL/Metal
+  constant/pass-order parity;
+- researched Gaussian-sigma acuity anchors, isolated single-symptom low-vision presets, and deterministic middle-intensity
+  screen-review masks for every visual-field choice;
+- prevalence/occurrence record validation, complete low-vision-choice coverage, and locale-key parity.
 
 Automated tests do not replace actual shader-output, window-input, capture, permission, signing, or performance verification.
+
+## Simulation-model manual test
+
+Use the same high-resolution reference image containing small black text, low-contrast text, saturated color patches, bright
+points on dark backgrounds, and fine grid lines on both platforms.
+
+1. Confirm every color-vision choice changes the intended color axis and that all fixed forms show no strength slider.
+2. Confirm each anomalous-trichromacy slider changes continuously from 1% through 99% and starts at 50%.
+3. Confirm mild, moderate, and severe acuity presets progressively remove detail at sigma 2.4, 7.3, and 19.8 without also
+   changing contrast or brightness.
+4. Place black text on a broad white area and a bright point on a dark area. Confirm glare produces a visible neutral veil and
+   contrast loss around bright content, changes monotonically from 1-100%, and does not appear only as an eight-direction ring.
+5. Confirm cataract, glaucoma, age-related macular degeneration, and retinitis pigmentosa appear in the existing low-vision
+   selector and apply their documented low-vision values.
+6. Confirm none of those low-vision choices changes color vision or visual field, and editing any low-vision parameter changes
+   the low-vision choice to Custom.
+7. Confirm tunnel, peripheral loss, central loss, and off-center scotoma use neutral information-removal masks, have distinct
+   geometry, and become Custom after size, opacity, feather, or center changes.
+8. Capture reference output from HLSL and Metal for pixel comparison. Record that result separately; source parity alone is
+   not shader-output verification.
 
 ## Manual Electron input test
 
@@ -42,18 +66,21 @@ package behavior. Record the same performance metrics.
 - “Automated test passed” means deterministic tests succeeded.
 - “Verified on Windows/macOS hardware” requires the applicable manual procedure and recorded environment.
 
-## Current verification record (2026-08-24)
+## Current verification record (2026-08-25)
 
 ### Verified or compiled in this workspace
 
 - TypeScript type-check and ESLint complete with zero warnings.
-- 34 Vitest tests and all Go tests pass.
+- 41 Vitest tests and all Go tests pass.
 - Electron source build completes. The retained template Vite deprecation and chunk-size warnings are not source failures.
 - On a macOS arm64 development host, the shared Node.js native builder and both platform-specific commands completed without
   PowerShell or shell-specific native scripts. Go cross-compiled the Windows x64 and macOS x86_64/arm64 sidecars, and `lipo`
   recognized both macOS slices in the builder's Universal 2 output. Running the build runner on Windows and Linux hosts remains
   unverified.
 - The macOS sidecar initializes ScreenCaptureKit and Metal and exits cleanly when Screen Recording permission is denied.
+- The updated Metal shader, including Gaussian-sigma blur, two-ring glare veil, and neutral visual-field masks, compiled
+  successfully during native initialization on macOS arm64. The initialized sidecar also accepted a complete visual-parameter
+  update with glare set to 50%. This verifies compilation and parameter delivery, not reference-image correctness.
 - After Screen Recording permission was granted, the direct-Go ScreenCaptureKit/Metal sidecar accepted live geometry and
   simulation updates for a 900x640 physical-pixel region. It reached approximately 56.2 capture FPS, 54.4 presentation FPS,
   and 2.0 ms mean native frame latency. This verifies frame flow, not shader pixel correctness.

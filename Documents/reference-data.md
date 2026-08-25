@@ -24,9 +24,9 @@ order is:
 4. `-` only when research provides no responsible quantitative or qualitative magnitude.
 
 Numeric values are percentages rather than a mixture of percentages and “one in N”. Age, geography, sex, year, or related-
-condition scope is kept in the short UI text when needed to prevent false comparison. Custom shows that occurrence depends on
-the user-defined settings. None has no second line. Shader pixels, mask radius, opacity, and other implementation parameters
-are never occurrence data.
+condition scope is kept in the short UI text when needed to prevent false comparison. Low-vision and visual-field Custom choices
+show that occurrence depends on the user-defined settings; color vision has no Custom choice. None has no second line. Shader
+pixels, mask radius, opacity, and other implementation parameters are never occurrence data.
 
 ## Color-vision references
 
@@ -57,6 +57,9 @@ the reported family-level range on both choices rather than inventing separate p
 | reduced contrast | about 10% of US adults aged 71+ | study threshold; not a global all-age estimate |
 | glare sensitivity | common in eye diseases affecting older adults | qualitative because comparable population prevalence is unavailable |
 | cataract-oriented | vision-impairing cataract about 1.21% globally | 94 million / 7.79 billion; not prevalence of every cataract |
+| glaucoma-oriented | glaucoma about 3.54% at ages 40–80 | direct disease prevalence; the low-vision parameters do not represent every presentation |
+| age-related macular degeneration-oriented | late AMD about 0.37% at ages 45–85 | direct late-disease prevalence; the low-vision parameters do not imply a fixed field defect |
+| retinitis pigmentosa-oriented | about 0.014–0.033% | direct disease range; phenotype and progression vary |
 | custom | depends on settings | user-defined parameters are not an epidemiological category |
 
 The acuity presets are repeatable product review intensities, not calibrated Snellen/decimal acuity reproductions. The measured

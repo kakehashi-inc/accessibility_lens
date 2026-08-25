@@ -8,6 +8,8 @@ export type OccurrenceDisplay =
               | 'global-2020'
               | 'us-age-71-plus'
               | 'global-cataract-vision-impairment'
+              | 'glaucoma-age-40-80'
+              | 'late-amd-age-45-85'
               | 'related-glaucoma-age-40-80'
               | 'related-late-amd-age-45-85';
       }
@@ -15,7 +17,7 @@ export type OccurrenceDisplay =
           kind: 'percent-range';
           minimum: number;
           maximum: number;
-          context: 'related-retinitis-pigmentosa';
+          context: 'retinitis-pigmentosa' | 'related-retinitis-pigmentosa';
       }
     | {
           kind: 'qualitative';
@@ -139,7 +141,60 @@ export const VISUAL_CONDITION_OCCURRENCE: readonly VisualConditionOccurrenceReco
             doi: null,
             url: 'https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment',
         },
-        lastReviewed: '2026-08-24',
+        lastReviewed: '2026-08-25',
+    },
+    {
+        group: 'low-vision',
+        presetId: 'glaucoma-oriented',
+        occurrence: { kind: 'percent', percent: 3.54, context: 'glaucoma-age-40-80' },
+        populationScope: 'Global glaucoma prevalence among people aged 40 to 80',
+        evidenceNote:
+            'The occurrence value is for glaucoma. This low-vision preset does not change the independently selected visual-field condition.',
+        source: {
+            title: 'Global Prevalence of Glaucoma and Projections of Glaucoma Burden through 2040',
+            authorOrOrganization: 'Tham et al.',
+            publicationYear: 2014,
+            doi: '10.1016/j.ophtha.2014.05.013',
+            url: 'https://www.aaojournal.org/article/S0161-6420(14)00433-3/fulltext',
+        },
+        lastReviewed: '2026-08-25',
+    },
+    {
+        group: 'low-vision',
+        presetId: 'age-related-macular-degeneration-oriented',
+        occurrence: { kind: 'percent', percent: 0.37, context: 'late-amd-age-45-85' },
+        populationScope: 'Pooled prevalence of late age-related macular degeneration among people aged 45 to 85',
+        evidenceNote:
+            'The occurrence value is for late AMD. This low-vision preset does not change the independently selected central-loss or scotoma condition.',
+        source: {
+            title: 'Global prevalence of age-related macular degeneration and disease burden projection for 2020 and 2040',
+            authorOrOrganization: 'Wong et al.',
+            publicationYear: 2014,
+            doi: '10.1016/S2214-109X(13)70145-1',
+            url: 'https://www.iapb.org/wp-content/uploads/2020/09/Global_prevalence_of_age-related_macular_degenerat.pdf',
+        },
+        lastReviewed: '2026-08-25',
+    },
+    {
+        group: 'low-vision',
+        presetId: 'retinitis-pigmentosa-oriented',
+        occurrence: {
+            kind: 'percent-range',
+            minimum: 0.014,
+            maximum: 0.033,
+            context: 'retinitis-pigmentosa',
+        },
+        populationScope: 'Retinitis pigmentosa prevalence reported by GeneReviews',
+        evidenceNote:
+            'The occurrence value is for retinitis pigmentosa. This low-vision preset does not change the independently selected tunnel-vision condition.',
+        source: {
+            title: 'Nonsyndromic Retinitis Pigmentosa Overview',
+            authorOrOrganization: 'GeneReviews, NCBI Bookshelf',
+            publicationYear: 2026,
+            doi: null,
+            url: 'https://www.ncbi.nlm.nih.gov/books/NBK1417/',
+        },
+        lastReviewed: '2026-08-25',
     },
     {
         group: 'low-vision',

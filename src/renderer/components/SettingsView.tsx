@@ -26,13 +26,12 @@ import { useTranslation } from 'react-i18next';
 import type {
     AppLanguagePreference,
     AppSettings,
-    ColorVisionPresetId,
     ColorVisionSimulationId,
     LowVisionPresetId,
     VisualFieldPresetId,
     VisualParameters,
 } from '@shared/types';
-import { colorVisionParametersForPreset, editableColorVisionModel } from '@shared/color-vision-presets';
+import { colorVisionParametersForPreset, isAdjustableColorVision } from '@shared/color-vision-presets';
 import { lowVisionParametersForPreset, type LowVisionParameters } from '@shared/low-vision-presets';
 import { findPrevalence } from '@shared/reference-data/color-vision-prevalence';
 import {
@@ -42,7 +41,7 @@ import {
 import { visualFieldParametersForPreset } from '@shared/visual-field-presets';
 import { useAppStore } from '../store/app-store';
 
-const COLOR_OPTIONS: ColorVisionPresetId[] = [
+const COLOR_OPTIONS: ColorVisionSimulationId[] = [
     'none',
     'protanomaly',
     'protanopia',
@@ -54,7 +53,6 @@ const COLOR_OPTIONS: ColorVisionPresetId[] = [
     'rod-monochromacy',
     'cone-monochromacy',
     'blue-cone-monochromacy',
-    'custom',
 ];
 
 const LOW_VISION_OPTIONS: LowVisionPresetId[] = [
@@ -65,13 +63,16 @@ const LOW_VISION_OPTIONS: LowVisionPresetId[] = [
     'reduced-contrast',
     'glare-sensitivity',
     'cataract-oriented',
+    'glaucoma-oriented',
+    'age-related-macular-degeneration-oriented',
+    'retinitis-pigmentosa-oriented',
     'custom',
 ];
 
 const VISUAL_FIELD_OPTIONS: VisualFieldPresetId[] = [
     'none',
-    'tunnel',
     'peripheral-loss',
+    'tunnel',
     'central-loss',
     'scotoma',
     'custom',
@@ -87,9 +88,8 @@ type SliderRowProps = {
     onChange(value: number): void;
 };
 
-function getPrevalenceText(presetId: ColorVisionPresetId, t: TFunction): string | null {
+function getPrevalenceText(presetId: ColorVisionSimulationId, t: TFunction): string | null {
     if (presetId === 'none') return null;
-    if (presetId === 'custom') return t('occurrence.settingsDependent');
     const prevalence = findPrevalence(presetId);
     if (!prevalence) return t('prevalence.notAvailable');
     if (prevalence.rangePercent) {
@@ -165,20 +165,8 @@ function TwoLineOptionContent({ primary, secondary }: { primary: string; seconda
     );
 }
 
-function ColorOptionContent({
-    presetId,
-    customSource,
-    t,
-}: {
-    presetId: ColorVisionPresetId;
-    customSource?: ColorVisionSimulationId;
-    t: TFunction;
-}) {
-    const primary =
-        presetId === 'custom' && customSource && customSource !== 'none'
-            ? t('simulations.customFrom', { source: t(`simulations.${customSource}`) })
-            : t(`simulations.${presetId}`);
-    return <TwoLineOptionContent primary={primary} secondary={getPrevalenceText(presetId, t)} />;
+function ColorOptionContent({ presetId, t }: { presetId: ColorVisionSimulationId; t: TFunction }) {
+    return <TwoLineOptionContent primary={t(`simulations.${presetId}`)} secondary={getPrevalenceText(presetId, t)} />;
 }
 
 function LowVisionOptionContent({ presetId, t }: { presetId: LowVisionPresetId; t: TFunction }) {
@@ -246,25 +234,13 @@ export default function SettingsView() {
             visual: { ...settings.simulation.visual, ...patch },
         });
     };
-    const selectColorVisionPreset = (preset: ColorVisionPresetId) => {
-        if (preset === 'custom') {
-            updateSimulation({
-                colorVisionPreset: 'custom',
-                colorVision: editableColorVisionModel(settings.simulation.colorVision),
-            });
-            return;
-        }
+    const selectColorVisionPreset = (preset: ColorVisionSimulationId) => {
         updateSimulation({
-            colorVisionPreset: preset,
             ...colorVisionParametersForPreset(preset),
         });
     };
     const updateColorVisionSeverity = (severity: number) => {
-        updateSimulation({
-            colorVisionPreset: 'custom',
-            colorVision: editableColorVisionModel(settings.simulation.colorVision),
-            severity,
-        });
+        updateSimulation({ severity });
     };
     const updateVisualField = (patch: Partial<Omit<VisualParameters['visualField'], 'preset' | 'mode'>>) => {
         const current = settings.simulation.visual.visualField;
@@ -312,7 +288,7 @@ export default function SettingsView() {
         commit({ ...settings, language });
     };
 
-    const prevalenceText = getPrevalenceText(settings.simulation.colorVisionPreset, t);
+    const prevalenceText = getPrevalenceText(settings.simulation.colorVision, t);
     const lowVisionOccurrenceText = getVisualConditionOccurrenceText(
         'low-vision',
         settings.simulation.lowVisionPreset,
@@ -443,17 +419,13 @@ export default function SettingsView() {
                                     <Select
                                         labelId='color-vision-label'
                                         label={t('settings.colorVision')}
-                                        value={settings.simulation.colorVisionPreset}
+                                        value={settings.simulation.colorVision}
                                         sx={{ '& .MuiSelect-select': { py: prevalenceText ? 0.625 : 1 } }}
                                         renderValue={value => (
-                                            <ColorOptionContent
-                                                presetId={value as ColorVisionPresetId}
-                                                customSource={settings.simulation.colorVision}
-                                                t={t}
-                                            />
+                                            <ColorOptionContent presetId={value as ColorVisionSimulationId} t={t} />
                                         )}
                                         onChange={event =>
-                                            selectColorVisionPreset(event.target.value as ColorVisionPresetId)
+                                            selectColorVisionPreset(event.target.value as ColorVisionSimulationId)
                                         }
                                     >
                                         {COLOR_OPTIONS.map(option => (
@@ -463,10 +435,12 @@ export default function SettingsView() {
                                         ))}
                                     </Select>
                                 </FormControl>
-                                {settings.simulation.colorVisionPreset !== 'none' && (
+                                {isAdjustableColorVision(settings.simulation.colorVision) && (
                                     <SliderRow
                                         label={t('settings.severity')}
                                         value={settings.simulation.severity}
+                                        min={0.01}
+                                        max={0.99}
                                         onChange={updateColorVisionSeverity}
                                     />
                                 )}

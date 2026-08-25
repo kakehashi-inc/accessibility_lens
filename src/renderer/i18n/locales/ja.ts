@@ -27,8 +27,6 @@ export default {
         'rod-monochromacy': '杆体1色覚',
         'cone-monochromacy': '錐体1色覚',
         'blue-cone-monochromacy': '青錐体1色覚',
-        custom: 'カスタム',
-        customFrom: 'カスタム：{{source}}',
     },
     prevalence: {
         sexSpecific: '男性 約{{male}}%・女性 約{{female}}%',
@@ -41,6 +39,9 @@ export default {
         'global-2020': '世界 約{{value}}%（2020年）',
         'us-age-71-plus': '米国71歳以上 約{{value}}%',
         'global-cataract-vision-impairment': '視力障害を伴う白内障 約{{value}}%（世界）',
+        'glaucoma-age-40-80': '緑内障 約{{value}}%（40～80歳）',
+        'late-amd-age-45-85': '後期加齢黄斑変性 約{{value}}%（45～85歳）',
+        'retinitis-pigmentosa': '網膜色素変性 約{{minimum}}～{{maximum}}%',
         'related-retinitis-pigmentosa': '関連：網膜色素変性 約{{minimum}}～{{maximum}}%',
         'related-glaucoma-age-40-80': '関連：緑内障 約{{value}}%（40～80歳）',
         'related-late-amd-age-45-85': '関連：後期加齢黄斑変性 約{{value}}%（45～85歳）',
@@ -55,6 +56,9 @@ export default {
         'reduced-contrast': 'コントラスト低下',
         'glare-sensitivity': 'グレア感受性',
         'cataract-oriented': '白内障を想定した条件',
+        'glaucoma-oriented': '緑内障を想定した条件',
+        'age-related-macular-degeneration-oriented': '加齢黄斑変性を想定した条件',
+        'retinitis-pigmentosa-oriented': '網膜色素変性を想定した条件',
         custom: 'カスタム',
     },
     visual: {

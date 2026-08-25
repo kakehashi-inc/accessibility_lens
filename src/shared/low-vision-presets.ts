@@ -16,37 +16,47 @@ export const LOW_VISION_PRESETS: Readonly<Record<Exclude<LowVisionPresetId, 'cus
         none: EMPTY_LOW_VISION_PARAMETERS,
         'reduced-acuity-mild': {
             ...EMPTY_LOW_VISION_PARAMETERS,
-            blurRadius: 2,
+            blurRadius: 2.4,
         },
         'reduced-acuity-moderate': {
             ...EMPTY_LOW_VISION_PARAMETERS,
-            blurRadius: 5,
-            contrastReduction: 0.12,
+            blurRadius: 7.3,
         },
         'reduced-acuity-severe': {
             ...EMPTY_LOW_VISION_PARAMETERS,
-            blurRadius: 9,
-            contrastReduction: 0.25,
-            brightnessReduction: 0.08,
+            blurRadius: 19.8,
         },
         'reduced-contrast': {
             ...EMPTY_LOW_VISION_PARAMETERS,
-            contrastReduction: 0.42,
-            brightnessReduction: 0.1,
-            saturationReduction: 0.12,
+            contrastReduction: 0.84,
         },
         'glare-sensitivity': {
             ...EMPTY_LOW_VISION_PARAMETERS,
-            contrastReduction: 0.18,
             glare: 0.5,
         },
         'cataract-oriented': {
             ...EMPTY_LOW_VISION_PARAMETERS,
-            blurRadius: 2.5,
-            contrastReduction: 0.25,
-            saturationReduction: 0.32,
-            glare: 0.25,
-            cataract: 0.65,
+            blurRadius: 2.4,
+            contrastReduction: 0.5,
+            saturationReduction: 0.2,
+            glare: 0.3,
+            cataract: 0.5,
+        },
+        'glaucoma-oriented': {
+            ...EMPTY_LOW_VISION_PARAMETERS,
+            contrastReduction: 0.38,
+        },
+        'age-related-macular-degeneration-oriented': {
+            ...EMPTY_LOW_VISION_PARAMETERS,
+            blurRadius: 2.4,
+            contrastReduction: 0.31,
+        },
+        'retinitis-pigmentosa-oriented': {
+            ...EMPTY_LOW_VISION_PARAMETERS,
+            blurRadius: 2.4,
+            contrastReduction: 0.5,
+            brightnessReduction: 0.45,
+            glare: 0.3,
         },
     };
 

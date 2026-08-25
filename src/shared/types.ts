@@ -47,8 +47,6 @@ export type ColorVisionSimulationId =
     | 'cone-monochromacy'
     | 'blue-cone-monochromacy';
 
-export type ColorVisionPresetId = ColorVisionSimulationId | 'custom';
-
 export type VisualFieldMode = 'none' | 'tunnel' | 'peripheral-loss' | 'central-loss' | 'scotoma';
 
 export type VisualFieldPresetId = VisualFieldMode | 'custom';
@@ -61,6 +59,9 @@ export type LowVisionPresetId =
     | 'reduced-contrast'
     | 'glare-sensitivity'
     | 'cataract-oriented'
+    | 'glaucoma-oriented'
+    | 'age-related-macular-degeneration-oriented'
+    | 'retinitis-pigmentosa-oriented'
     | 'custom';
 
 export type VisualParameters = {
@@ -82,7 +83,6 @@ export type VisualParameters = {
 };
 
 export type SimulationSettings = {
-    colorVisionPreset: ColorVisionPresetId;
     colorVision: ColorVisionSimulationId;
     severity: number;
     lowVisionPreset: LowVisionPresetId;

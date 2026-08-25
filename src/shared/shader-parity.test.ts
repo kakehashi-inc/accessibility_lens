@@ -19,13 +19,21 @@ describe('native shader parity', () => {
             '0.2126',
             '0.7152',
             '0.0722',
-            '0.227027',
-            '0.158108',
-            '0.035635',
+            '2.3344142',
+            '0.7419638',
+            '0.04587585',
+            '0.45412415',
+            '0.01775239',
+            '0.10944209',
+            '0.87256922',
             '0.21404114',
-            '0.42',
-            '0.96',
-            '0.86',
+            '0.025',
+            '0.10',
+            '0.18',
+            '0.70710678',
+            '0.09',
+            '0.035',
+            '0.50',
         ];
         for (const constant of constants) {
             expect(hlsl).toContain(constant);
@@ -41,7 +49,7 @@ describe('native shader parity', () => {
             'contrastReduction',
             'brightnessReduction',
             'cataract * 0.22',
-            'glareSample',
+            'glareVeil',
             'applyVisualField',
         ];
         for (const body of [
@@ -54,6 +62,15 @@ describe('native shader parity', () => {
                 expect(index, `missing or reordered pass: ${pass}`).toBeGreaterThan(previous);
                 previous = index;
             }
+        }
+    });
+
+    it('uses broad veiling luminance instead of thresholding most glare samples away', () => {
+        for (const shader of [hlsl, metal]) {
+            expect(shader).toContain('outerRadius');
+            expect(shader).toContain('innerRadius');
+            expect(shader).toContain('glareVeil');
+            expect(shader).not.toContain('neighborhood / 8.0 - 0.42');
         }
     });
 });

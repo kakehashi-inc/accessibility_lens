@@ -25,8 +25,8 @@ type Engine struct {
 func New(adapter platform.Adapter) *Engine {
 	return &Engine{
 		adapter:      adapter,
-		simulationID: "deuteranomaly",
-		severity:     0.6,
+		simulationID: "none",
+		severity:     0,
 		visual: api.VisualParameters{
 			VisualField: api.VisualField{Mode: "none", Size: 0.48, Opacity: 0.9, Feather: 0.12, CenterX: 0.5, CenterY: 0.5},
 		},
@@ -193,7 +193,7 @@ func (e *Engine) applyUniformsToAdapter() *platform.Error {
 		matrix[3], matrix[4], matrix[5], 0,
 		matrix[6], matrix[7], matrix[8], 0,
 	}
-	strength := float32(e.severity)
+	strength := simulation.EffectiveStrength(e.simulationID, e.severity)
 	return e.adapter.SetUniforms(api.SimulationUniforms{
 		MatrixRows:          rows,
 		ColorMode:           colorMode,

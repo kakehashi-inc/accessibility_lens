@@ -26,3 +26,24 @@ func TestCompleteTypesForceFullSeverity(t *testing.T) {
 		t.Fatalf("protanopia should use full published matrix: mode=%d matrix=%v", mode, matrix)
 	}
 }
+
+func TestEffectiveStrengthForEverySimulation(t *testing.T) {
+	tests := map[string]float32{
+		"none":                   0,
+		"protanomaly":            0.37,
+		"protanopia":             1,
+		"deuteranomaly":          0.37,
+		"deuteranopia":           1,
+		"tritanomaly":            0.37,
+		"tritanopia":             1,
+		"achromatopsia":          1,
+		"rod-monochromacy":       1,
+		"cone-monochromacy":      1,
+		"blue-cone-monochromacy": 1,
+	}
+	for simulationID, want := range tests {
+		if got := EffectiveStrength(simulationID, 0.37); got != want {
+			t.Errorf("EffectiveStrength(%q, 0.37) = %f, want %f", simulationID, got, want)
+		}
+	}
+}

@@ -57,6 +57,20 @@ func TestProtocolAndLifecycle(t *testing.T) {
 	}
 }
 
+func TestInitialSimulationUsesNoColorTransformation(t *testing.T) {
+	adapter := &fakeAdapter{}
+	instance := New(adapter)
+	if response := initialize(instance); !response.OK {
+		t.Fatalf("initialize failed: %+v", response.Error)
+	}
+	if adapter.uniforms.Strength != 0 || adapter.uniforms.ColorMode != 0 {
+		t.Fatalf("unexpected initial color uniforms: %+v", adapter.uniforms)
+	}
+	if adapter.uniforms.MatrixRows[0] != 1 || adapter.uniforms.MatrixRows[5] != 1 || adapter.uniforms.MatrixRows[10] != 1 {
+		t.Fatalf("initial color matrix is not identity: %v", adapter.uniforms.MatrixRows)
+	}
+}
+
 func TestCompleteSimulationUsesPublishedFullMatrix(t *testing.T) {
 	adapter := &fakeAdapter{}
 	instance := New(adapter)
@@ -67,6 +81,20 @@ func TestCompleteSimulationUsesPublishedFullMatrix(t *testing.T) {
 	}
 	if adapter.uniforms.MatrixRows[0] != 0.367322 {
 		t.Fatalf("unexpected matrix: %v", adapter.uniforms.MatrixRows)
+	}
+}
+
+func TestFixedMonochromacyIgnoresPartialStrength(t *testing.T) {
+	adapter := &fakeAdapter{}
+	instance := New(adapter)
+	initialize(instance)
+	instance.Handle(command("setSimulation", map[string]any{"id": "achromatopsia"}))
+	response := instance.Handle(command("setSimulationStrength", map[string]any{"strength": 0.2}))
+	if !response.OK {
+		t.Fatalf("setSimulationStrength failed: %+v", response.Error)
+	}
+	if adapter.uniforms.ColorMode != 1 || adapter.uniforms.Strength != 1 {
+		t.Fatalf("fixed monochromacy must stay complete: %+v", adapter.uniforms)
 	}
 }
 

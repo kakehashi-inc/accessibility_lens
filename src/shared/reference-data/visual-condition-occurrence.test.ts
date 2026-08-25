@@ -11,6 +11,9 @@ describe('visual condition occurrence reference data', () => {
             'reduced-contrast',
             'glare-sensitivity',
             'cataract-oriented',
+            'glaucoma-oriented',
+            'age-related-macular-degeneration-oriented',
+            'retinitis-pigmentosa-oriented',
             'custom',
         ];
         const visualField: VisualFieldPresetId[] = ['tunnel', 'peripheral-loss', 'central-loss', 'scotoma', 'custom'];

@@ -36,15 +36,27 @@ accessibility design aid, not a diagnostic device, medical test, or claim to rep
   shown as a percentage with its population scope. When the symptom has no defensible direct prevalence, the second line uses
   a sourced qualitative magnitude or an explicitly labeled related-condition rate. `-` is the last resort after those paths,
   not the default for incomplete research. None has no second line.
-- Color vision has deterministic named presets plus Custom. Named anomalous-trichromacy presets use their defined partial
-  severity and dichromacy/monochromacy presets use full severity. Adjusting severity changes the selection to Custom while
-  retaining an editable model from the same color family. The occurrence reference is not repeated below the dropdown.
-- Low vision offers deterministic named presets plus Custom. Preset parameters remain visible below the selector; changing one
-  automatically changes the selection to Custom. Choosing Custom directly preserves the source preset values. The dropdown
-  never presents shader pixels or effect percentages as population statistics. None hides all parameters.
+- Color vision offers None and defined conditions, without Custom. Anomalous-trichromacy conditions start at the deterministic
+  50% model midpoint and remain selected when severity is adjusted from 1% through 99%; 50% is not presented as population
+  median severity. Dichromacy and monochromacy conditions are complete forms fixed at 100% and expose no ineffective
+  severity control. The menu places None first, then the numbered protan/type 1, deutan/type 2, tritan/type 3, and
+  monochromacy families in classification order. Within each chromatic family, anomalous trichromacy precedes complete
+  dichromacy. The occurrence reference is not repeated below the dropdown.
+- Low vision offers deterministic named presets plus Custom, including cataract-, glaucoma-, age-related-macular-degeneration-,
+  and retinitis-pigmentosa-oriented choices. These choices set only low-vision parameters; they never alter color vision or
+  visual field. Preset parameters remain visible below the selector; changing one automatically changes the selection to
+  Custom. Choosing Custom directly preserves the source preset values. The dropdown never presents shader pixels or effect
+  percentages as population statistics. None hides all parameters. Acuity presets use
+  Gaussian sigma anchors of 2.4, 7.3, and 19.8 physical pixels for mild, moderate, and severe review. The measured mapping is a
+  screen-review proxy and does not replace calibration for viewing distance, baseline acuity, and display conditions.
+  Menu order is None, progressively stronger acuity-loss presets, isolated contrast/glare conditions, disease-oriented
+  low-vision presets, then Custom.
 - Visual field is not nested under low vision. It offers deterministic named presets plus Custom. Changing a parameter moves
   the selection to Custom while retaining the source mask mode and values. Related-disease rates are labeled as related and
   are never claimed as direct prevalence of a field-loss shape. Non-None choices expose size, opacity, feather, and center.
+  Presets are middle-intensity, screen-fixed review masks rather than clinical degree-of-field claims; clinical mapping requires
+  physical display dimensions, viewing distance, and gaze tracking. Menu order is None, peripheral loss, tunnel vision,
+  central loss, scotoma, then Custom, grouping broad peripheral patterns before central and localized loss.
 - There is no redundant overall simulation switch. When all three categories are None/effect-free, native presentation stops.
 - SimulationWindow contains no permanent status caption; only Move, Settings, and Resize occupy its surface.
 
@@ -67,10 +79,11 @@ accessibility design aid, not a diagnostic device, medical test, or claim to rep
 
 ## Persistence
 
-Persist simulation bounds, Settings visibility, maximized state, restore bounds, display identity, color preset/model/severity,
-low-vision preset and parameters, visual-field preset/mask/parameters, language, and schema version. Schema version 4 preserves
-custom color and visual-field state; older adjustable color selections migrate to Custom without changing their saved strength.
-Older visual values migrate to None, a matching named preset, or Custom. Corrupt/unknown data falls back safely.
+Persist simulation bounds, Settings visibility, maximized state, restore bounds, display identity, color condition/severity,
+low-vision preset and parameters, visual-field preset/mask/parameters, language, and schema version. Schema version 5 removes
+the color preset/model split. Older custom color endpoints migrate to None or the corresponding dichromacy, while intermediate
+strengths migrate to the corresponding anomalous-trichromacy condition without changing strength. Older visual values migrate
+to None, a matching named preset, or Custom. Corrupt/unknown data falls back safely.
 
 ## Error behavior
 

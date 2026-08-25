@@ -2,7 +2,6 @@ import type {
     AppLanguagePreference,
     AppSettings,
     Bounds,
-    ColorVisionPresetId,
     ColorVisionSimulationId,
     LowVisionPresetId,
     SimulationSettings,
@@ -16,10 +15,10 @@ import {
     LOW_VISION_PRESETS,
     lowVisionParametersForPreset,
 } from './low-vision-presets';
-import { colorVisionParametersForPreset } from './color-vision-presets';
+import { colorVisionParametersForPreset, isAdjustableColorVision } from './color-vision-presets';
 import { matchesVisualFieldPreset, VISUAL_FIELD_PRESETS, visualFieldParametersForPreset } from './visual-field-presets';
 
-export const SETTINGS_SCHEMA_VERSION = 4;
+export const SETTINGS_SCHEMA_VERSION = 5;
 
 export const DEFAULT_VISUAL_PARAMETERS: VisualParameters = {
     ...EMPTY_LOW_VISION_PARAMETERS,
@@ -27,9 +26,8 @@ export const DEFAULT_VISUAL_PARAMETERS: VisualParameters = {
 };
 
 export const DEFAULT_SIMULATION_SETTINGS: SimulationSettings = {
-    colorVisionPreset: 'none',
     colorVision: 'none',
-    severity: 0.6,
+    severity: 0,
     lowVisionPreset: 'none',
     visual: DEFAULT_VISUAL_PARAMETERS,
 };
@@ -60,8 +58,6 @@ const COLOR_VISION_IDS = new Set<ColorVisionSimulationId>([
     'cone-monochromacy',
     'blue-cone-monochromacy',
 ]);
-const COLOR_VISION_PRESET_IDS = new Set<ColorVisionPresetId>([...COLOR_VISION_IDS, 'custom']);
-
 const VISUAL_FIELD_MODES = new Set<VisualFieldMode>(['none', 'tunnel', 'peripheral-loss', 'central-loss', 'scotoma']);
 const VISUAL_FIELD_PRESET_IDS = new Set<VisualFieldPresetId>([
     'none',
@@ -79,6 +75,9 @@ const LOW_VISION_PRESET_IDS = new Set<LowVisionPresetId>([
     'reduced-contrast',
     'glare-sensitivity',
     'cataract-oriented',
+    'glaucoma-oriented',
+    'age-related-macular-degeneration-oriented',
+    'retinitis-pigmentosa-oriented',
     'custom',
 ]);
 
@@ -159,28 +158,79 @@ function normalizeLowVisionPreset(value: unknown, visual: VisualParameters): Low
     return hasLowVisionEffect(visual) ? 'custom' : 'none';
 }
 
-export function normalizeAppSettings(value: unknown): AppSettings {
-    const record = isRecord(value) ? value : {};
-    const windowValue = isRecord(record.window) ? record.window : {};
-    const simulationValue = isRecord(record.simulation) ? record.simulation : {};
-    const colorVision =
+function anomalousColorVisionFor(simulationId: ColorVisionSimulationId): ColorVisionSimulationId {
+    switch (simulationId) {
+        case 'protanopia':
+            return 'protanomaly';
+        case 'deuteranopia':
+            return 'deuteranomaly';
+        case 'tritanopia':
+            return 'tritanomaly';
+        default:
+            return simulationId;
+    }
+}
+
+function dichromaticColorVisionFor(simulationId: ColorVisionSimulationId): ColorVisionSimulationId {
+    switch (simulationId) {
+        case 'protanomaly':
+            return 'protanopia';
+        case 'deuteranomaly':
+            return 'deuteranopia';
+        case 'tritanomaly':
+            return 'tritanopia';
+        default:
+            return simulationId;
+    }
+}
+
+function normalizeColorVision(
+    simulationValue: Record<string, unknown>,
+    currentSchema: boolean
+): {
+    colorVision: ColorVisionSimulationId;
+    severity: number;
+} {
+    const savedColorVision =
         typeof simulationValue.colorVision === 'string' &&
         COLOR_VISION_IDS.has(simulationValue.colorVision as ColorVisionSimulationId)
             ? (simulationValue.colorVision as ColorVisionSimulationId)
             : DEFAULT_SIMULATION_SETTINGS.colorVision;
-    const savedColorVisionPreset =
+    const legacyPreset =
         typeof simulationValue.colorVisionPreset === 'string' &&
-        COLOR_VISION_PRESET_IDS.has(simulationValue.colorVisionPreset as ColorVisionPresetId)
-            ? (simulationValue.colorVisionPreset as ColorVisionPresetId)
-            : colorVision === 'none'
-              ? 'none'
-              : 'custom';
-    const colorVisionPreset =
-        savedColorVisionPreset === 'none' && colorVision !== 'none' ? 'custom' : savedColorVisionPreset;
-    const normalizedColorVision =
-        colorVisionPreset === 'custom'
-            ? { colorVision, severity: finite(simulationValue.severity, DEFAULT_SIMULATION_SETTINGS.severity, 0, 1) }
-            : colorVisionParametersForPreset(colorVisionPreset);
+        COLOR_VISION_IDS.has(simulationValue.colorVisionPreset as ColorVisionSimulationId)
+            ? (simulationValue.colorVisionPreset as ColorVisionSimulationId)
+            : null;
+
+    if (legacyPreset !== null) return colorVisionParametersForPreset(legacyPreset);
+    if (savedColorVision === 'none') return colorVisionParametersForPreset('none');
+
+    const defaultSeverity = colorVisionParametersForPreset(savedColorVision).severity;
+    const severity = finite(simulationValue.severity, defaultSeverity, 0, 1);
+    if (currentSchema) {
+        return isAdjustableColorVision(savedColorVision)
+            ? { colorVision: savedColorVision, severity: Math.min(0.99, Math.max(0.01, severity)) }
+            : colorVisionParametersForPreset(savedColorVision);
+    }
+
+    const adjustableModel = anomalousColorVisionFor(savedColorVision);
+    if (isAdjustableColorVision(adjustableModel)) {
+        if (severity <= 0) return colorVisionParametersForPreset('none');
+        if (severity >= 1) return colorVisionParametersForPreset(dichromaticColorVisionFor(adjustableModel));
+        return { colorVision: adjustableModel, severity };
+    }
+
+    return colorVisionParametersForPreset(savedColorVision);
+}
+
+export function normalizeAppSettings(value: unknown): AppSettings {
+    const record = isRecord(value) ? value : {};
+    const windowValue = isRecord(record.window) ? record.window : {};
+    const simulationValue = isRecord(record.simulation) ? record.simulation : {};
+    const normalizedColorVision = normalizeColorVision(
+        simulationValue,
+        typeof record.schemaVersion === 'number' && record.schemaVersion >= SETTINGS_SCHEMA_VERSION
+    );
 
     const visual = normalizeVisual(simulationValue.visual);
     const lowVisionPreset = normalizeLowVisionPreset(simulationValue.lowVisionPreset, visual);
@@ -205,7 +255,6 @@ export function normalizeAppSettings(value: unknown): AppSettings {
             displayId: typeof windowValue.displayId === 'string' ? windowValue.displayId : null,
         },
         simulation: {
-            colorVisionPreset,
             colorVision: normalizedColorVision.colorVision,
             severity: normalizedColorVision.severity,
             lowVisionPreset,

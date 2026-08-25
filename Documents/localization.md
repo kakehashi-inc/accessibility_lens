@@ -27,3 +27,8 @@ when action is required.
 Occurrence-reference wording is localized separately from language-neutral percentages, scopes, evidence notes, and sources.
 Numeric entries use percentages in both locales. Qualitative wording is used only when the source supports it; related-condition
 rates are explicitly labeled as related. The ASCII hyphen is a final display-only fallback and is never reference data.
+
+Disease-oriented low-vision labels never state that a fixed preset reproduces a diagnosis or disease stage. They remain
+choices inside the existing low-vision selector rather than forming another simulation category. Disease occurrence values
+are direct only when the referenced population is the named disease; the visual parameters remain an accessibility-review
+approximation.

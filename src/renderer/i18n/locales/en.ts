@@ -27,8 +27,6 @@ export default {
         'rod-monochromacy': 'Rod monochromacy',
         'cone-monochromacy': 'Cone monochromacy',
         'blue-cone-monochromacy': 'Blue cone monochromacy',
-        custom: 'Custom',
-        customFrom: 'Custom: {{source}}',
     },
     prevalence: {
         sexSpecific: 'About {{male}}% of males / {{female}}% of females',
@@ -41,6 +39,9 @@ export default {
         'global-2020': 'About {{value}}% globally (2020)',
         'us-age-71-plus': 'About {{value}}% of US adults aged 71+',
         'global-cataract-vision-impairment': 'Vision-impairing cataract: about {{value}}% globally',
+        'glaucoma-age-40-80': 'Glaucoma: about {{value}}% (ages 40–80)',
+        'late-amd-age-45-85': 'Late AMD: about {{value}}% (ages 45–85)',
+        'retinitis-pigmentosa': 'Retinitis pigmentosa: about {{minimum}}–{{maximum}}%',
         'related-retinitis-pigmentosa': 'Related: retinitis pigmentosa, about {{minimum}}–{{maximum}}%',
         'related-glaucoma-age-40-80': 'Related: glaucoma, about {{value}}% (ages 40–80)',
         'related-late-amd-age-45-85': 'Related: late AMD, about {{value}}% (ages 45–85)',
@@ -55,6 +56,9 @@ export default {
         'reduced-contrast': 'Reduced contrast',
         'glare-sensitivity': 'Glare sensitivity',
         'cataract-oriented': 'Cataract-oriented condition',
+        'glaucoma-oriented': 'Glaucoma-oriented condition',
+        'age-related-macular-degeneration-oriented': 'Age-related macular degeneration-oriented condition',
+        'retinitis-pigmentosa-oriented': 'Retinitis pigmentosa-oriented condition',
         custom: 'Custom',
     },
     visual: {

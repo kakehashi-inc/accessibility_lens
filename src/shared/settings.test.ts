@@ -27,19 +27,19 @@ describe('settings normalization', () => {
         expect(normalized.simulation.lowVisionPreset).toBe('custom');
     });
 
-    it('migrates an existing color selection to custom without changing its strength', () => {
+    it('migrates a partial legacy dichromacy setting to anomalous trichromacy without changing its strength', () => {
         const normalized = normalizeAppSettings({
             simulation: {
+                colorVisionPreset: 'custom',
                 colorVision: 'deuteranopia',
                 severity: 0.42,
             },
         });
-        expect(normalized.simulation.colorVisionPreset).toBe('custom');
-        expect(normalized.simulation.colorVision).toBe('deuteranopia');
+        expect(normalized.simulation.colorVision).toBe('deuteranomaly');
         expect(normalized.simulation.severity).toBe(0.42);
     });
 
-    it('enforces the strength of a named color-vision preset', () => {
+    it('enforces the strength of a legacy named color-vision selection', () => {
         const normalized = normalizeAppSettings({
             simulation: {
                 colorVisionPreset: 'protanopia',
@@ -47,9 +47,30 @@ describe('settings normalization', () => {
                 severity: 0.2,
             },
         });
-        expect(normalized.simulation.colorVisionPreset).toBe('protanopia');
         expect(normalized.simulation.colorVision).toBe('protanopia');
         expect(normalized.simulation.severity).toBe(1);
+    });
+
+    it('maps legacy adjustable color endpoints to none and dichromacy', () => {
+        expect(
+            normalizeAppSettings({
+                simulation: { colorVisionPreset: 'custom', colorVision: 'protanomaly', severity: 0 },
+            }).simulation.colorVision
+        ).toBe('none');
+        expect(
+            normalizeAppSettings({
+                simulation: { colorVisionPreset: 'custom', colorVision: 'tritanomaly', severity: 1 },
+            }).simulation.colorVision
+        ).toBe('tritanopia');
+    });
+
+    it('preserves adjustable severity in the current schema without a custom color selection', () => {
+        const normalized = normalizeAppSettings({
+            schemaVersion: 5,
+            simulation: { colorVision: 'protanomaly', severity: 0.37 },
+        });
+        expect(normalized.simulation.colorVision).toBe('protanomaly');
+        expect(normalized.simulation.severity).toBe(0.37);
     });
 
     it('migrates legacy visual parameters to none or custom', () => {
@@ -112,7 +133,6 @@ describe('settings normalization', () => {
         expect(
             hasActiveSimulation({
                 ...DEFAULT_SETTINGS.simulation,
-                colorVisionPreset: 'deuteranopia',
                 colorVision: 'deuteranopia',
             })
         ).toBe(true);
