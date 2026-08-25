@@ -58,7 +58,12 @@ yarn install
 yarn dev
 ```
 
-Development mode starts the main-process TypeScript watcher, Vite renderer, and Electron. DevTools retain the template's existing behavior.
+Development mode starts the main-process TypeScript watcher, Vite renderer, and Electron.
+
+Development DevTools:
+
+- DevTools open automatically in a detached window.
+- Toggle them with `F12` or `Ctrl+Shift+I` (`Cmd+Option+I` on macOS).
 
 ### Quality checks
 
@@ -75,25 +80,19 @@ yarn native:test
 
 ### Native builds
 
-Native builds are independent from the Electron build. When native source changes, update the completed binary on the target OS as well.
-
-macOS requires Go and Xcode Command Line Tools for `lipo` when creating the Universal binary. The build does not compile
-C/C++ or Objective-C code and does not use `cgo`.
+Native builds are independent from the Electron build. They use only Go cross-compilation and a shared Node.js script, with no
+C/C++, Objective-C, `cgo`, PowerShell, or `lipo`, so Windows and macOS binaries can be generated on any development OS.
 
 ```bash
+yarn native:build
 yarn native:build:mac
-```
-
-This produces the `darwin-arm64`, `darwin-amd64`, and `darwin-universal` variants of `accessibility_lens_native`.
-
-Building the Windows native engine requires Go. It does not use Visual Studio Build Tools, the Windows SDK, or `cl.exe`.
-Windows Graphics Capture, D3D11, and the HLSL compiler are called directly through Go Modules bindings.
-
-```powershell
 yarn native:build:win
 ```
 
-This produces `accessibility_lens_native.exe`.
+`native:build` produces the `darwin-arm64`, `darwin-amd64`, and `darwin-universal` variants of
+`accessibility_lens_native` together with the Windows x64 `accessibility_lens_native.exe`. The platform-specific commands build
+only their requested binaries. The Linux capture/GPU adapter is not implemented, so the build does not emit a nonfunctional
+placeholder Linux binary.
 
 ### Electron builds and distribution
 
@@ -112,62 +111,45 @@ mode `755` after that implementation exists.
 
 The future-facing `yarn dist:linux` and `yarn release:linux` commands are retained, but must not be used for an official release until the Linux native implementation is complete.
 
-### macOS signing and notarization
+### Direct GitHub releases (for automatic updates)
 
-Provide the Apple credentials used by electron-builder before producing a signed and notarized package.
+These commands upload the build artifacts and `latest*.yml` automatic-update metadata directly to the GitHub repository configured under `publish:` in `electron-builder.yml`. Because `releaseType` is set to `draft`, each command adds its artifacts to the **same-version draft release** on GitHub. After every platform artifact is present, select “Publish release” in the GitHub UI to distribute it to users.
+
+- Windows: `yarn release:win`
+- macOS: `yarn release:mac`
+- Linux: `yarn release:linux`
+
+Before running a release command, set a GitHub Personal Access Token with the `public_repo` scope in the `GH_TOKEN` environment variable.
+
+```bash
+export GH_TOKEN="ghp_xxxxxxxxxxxxxxxxxxxx"
+```
+
+When building platforms on separate machines, keep the `version` in `package.json` identical on every machine and run the applicable `release:*` command on each machine in turn.
+
+### macOS prerequisites: signing and notarization environment variables
+
+Before running `yarn dist:mac` for a signed and notarized macOS build, set the following environment variables.
 
 ```bash
 export APPLE_ID="your-apple-id@example.com"
 export APPLE_APP_SPECIFIC_PASSWORD="xxxx-xxxx-xxxx-xxxx"
 export APPLE_TEAM_ID="XXXXXXXXXX"
-yarn dist:mac
 ```
 
-### GitHub draft releases
+### Windows prerequisites: Developer Mode
 
-`release:win` and `release:mac` upload artifacts to the same-version GitHub draft release configured in `electron-builder.yml`. Set a suitably scoped `GH_TOKEN` and complete the target-OS release gates first.
+Enable Developer Mode in Windows when running or testing unsigned local builds and distribution artifacts.
 
-## Repository layout
+1. Open Settings → Privacy & security → For developers.
+2. Turn on Developer Mode.
+3. Restart Windows.
 
-```text
-AGENTS.md
-Documents/                    # Detailed system of record and decisions
-native/
-  cmd/                        # Go sidecar entry point
-  internal/                   # Shared engine, protocol, and Go OS adapters
-  shaders/                    # HLSL and Metal shaders
-  scripts/                    # Independent native builds
-  bin/                        # Tracked completed native binaries
-src/
-  main/                       # Electron lifecycle, windows, IPC, and services
-  preload/                    # Context-isolated API
-  renderer/                   # React, MUI, Zustand, and i18n
-  shared/                     # Types, settings, geometry, protocol, and reference data
-build/                        # Packaging resources and macOS entitlements
-public/                       # Icons and assets
-scripts/                      # Release helpers and temporary investigations
+### Creating the Windows icon
+
+```bash
+magick public/icon.png -define icon:auto-resize=256,128,96,64,48,32,24,16 public/icon.ico
 ```
-
-Read [AGENTS.md](AGENTS.md) and the relevant `Documents/` files before editing. `Documents/` is authoritative for architecture, product behavior, the native interface, capture, simulation research, reference data, localization, builds, releases, and testing.
-
-## Current verification status
-
-This workspace has passed TypeScript and ESLint checks, 34 Vitest tests, all Go tests, the Electron source build, macOS x86_64/arm64/Universal native builds, and a Windows amd64 Go sidecar cross-build. The Windows artifact was regenerated as a PE32+ x64 executable with no C++ DLL. Native frame flow was also exercised for the direct-Go ScreenCaptureKit/Metal implementation after permission was granted. A 900x640 physical-pixel region measured approximately 56.2 capture FPS, 54.4 presentation FPS, and 2.0 ms mean native latency.
-
-On macOS hardware, the complete Electron integration was exercised by selecting a color-vision condition from Settings. The native presentation surface appeared, followed SimulationWindow movement and resize, remained aligned while Settings snapped to the right, and passed a click in the simulation area through to the application underneath. Shader pixel correctness, the complete maximize/minimize/quit icon sequences, and multiple displays remain unverified.
-
-`dist:mac` produced x64 and arm64 DMG/ZIP artifacts. Both apps retained mode `755` and both x86_64/arm64 slices for the Universal native binary, and both passed Developer ID signature verification. The packaged arm64 app launched its bundled native sidecar and quit without leaving processes. Notarization was not performed because notarization credentials were not configured.
-
-The following still require verification on the target systems:
-
-- Direct-Go WGC/D3D11/HLSL execution on Windows 11 hardware
-- Maximize/restore, minimize/resume, and the complete quit-icon sequence
-- Mixed DPI/Retina displays, monitor hot-plug, and mixed refresh rates
-- HLSL/Metal reference-image comparison
-- FPS, latency, drops, CPU/GPU, and memory at Full HD, QHD, 4K, and Retina resolutions
-- macOS notarization and post-notarization Gatekeeper assessment; Windows installer execution
-
-Unverified hardware behavior is not reported as verified. See [Documents/testing.md](Documents/testing.md) for reproducible procedures and the current classification.
 
 ## License
 

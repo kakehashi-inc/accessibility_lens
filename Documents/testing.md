@@ -49,7 +49,10 @@ package behavior. Record the same performance metrics.
 - TypeScript type-check and ESLint complete with zero warnings.
 - 34 Vitest tests and all Go tests pass.
 - Electron source build completes. The retained template Vite deprecation and chunk-size warnings are not source failures.
-- macOS arm64/x86_64 sidecars compile and `lipo` reports both slices in the Universal binary.
+- On a macOS arm64 development host, the shared Node.js native builder and both platform-specific commands completed without
+  PowerShell or shell-specific native scripts. Go cross-compiled the Windows x64 and macOS x86_64/arm64 sidecars, and `lipo`
+  recognized both macOS slices in the builder's Universal 2 output. Running the build runner on Windows and Linux hosts remains
+  unverified.
 - The macOS sidecar initializes ScreenCaptureKit and Metal and exits cleanly when Screen Recording permission is denied.
 - After Screen Recording permission was granted, the direct-Go ScreenCaptureKit/Metal sidecar accepted live geometry and
   simulation updates for a 900x640 physical-pixel region. It reached approximately 56.2 capture FPS, 54.4 presentation FPS,

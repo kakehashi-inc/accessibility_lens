@@ -21,8 +21,6 @@ import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded';
 import FullscreenExitRoundedIcon from '@mui/icons-material/FullscreenExitRounded';
 import PowerSettingsNewRoundedIcon from '@mui/icons-material/PowerSettingsNewRounded';
 import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
-import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -343,19 +341,15 @@ export default function SettingsView() {
                     borderColor: 'divider',
                 }}
             >
-                <Box
-                    sx={{
-                        width: 32,
-                        height: 32,
-                        display: 'grid',
-                        placeItems: 'center',
-                        borderRadius: 2.5,
-                        color: 'primary.contrastText',
-                        bgcolor: 'primary.main',
-                    }}
-                >
-                    <VisibilityRoundedIcon fontSize='small' />
-                </Box>
+                <Tooltip title={t('actions.closeSettings')}>
+                    <IconButton
+                        aria-label={t('actions.closeSettings')}
+                        size='small'
+                        onClick={() => void window.accessibility_lens.closeSettings()}
+                    >
+                        <CloseRoundedIcon fontSize='small' />
+                    </IconButton>
+                </Tooltip>
                 <Typography variant='subtitle2' noWrap sx={{ flexGrow: 1, ml: 0.5 }}>
                     {t('appTitle')}
                 </Typography>
@@ -401,15 +395,6 @@ export default function SettingsView() {
                         )}
                     </IconButton>
                 </Tooltip>
-                <Tooltip title={t('actions.closeSettings')}>
-                    <IconButton
-                        aria-label={t('actions.closeSettings')}
-                        size='small'
-                        onClick={() => void window.accessibility_lens.closeSettings()}
-                    >
-                        <CloseRoundedIcon fontSize='small' />
-                    </IconButton>
-                </Tooltip>
                 <Tooltip title={t('actions.quit')}>
                     <IconButton
                         aria-label={t('actions.quit')}
@@ -450,10 +435,7 @@ export default function SettingsView() {
 
                     <Paper sx={{ p: 2 }}>
                         <Stack spacing={2.5}>
-                            <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-                                <TuneRoundedIcon color='primary' fontSize='small' />
-                                <Typography variant='subtitle2'>{t('settings.simulation')}</Typography>
-                            </Stack>
+                            <Typography variant='subtitle2'>{t('settings.simulation')}</Typography>
 
                             <Stack spacing={1.5}>
                                 <FormControl fullWidth size='small'>

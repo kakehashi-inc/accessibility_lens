@@ -361,9 +361,10 @@ export class WindowManager {
                 }
             }
             window.webContents.on('before-input-event', (event, input) => {
-                const isToggleCombo =
-                    (input.key?.toLowerCase() === 'i' && (input.control || input.meta) && input.shift) ||
-                    input.key === 'F12';
+                const isPlatformShortcut =
+                    input.key?.toLowerCase() === 'i' &&
+                    (process.platform === 'darwin' ? input.meta && input.alt : input.control && input.shift);
+                const isToggleCombo = isPlatformShortcut || input.key === 'F12';
                 if (!isToggleCombo) return;
                 event.preventDefault();
                 window.webContents.toggleDevTools();

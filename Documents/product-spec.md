@@ -27,8 +27,10 @@ accessibility design aid, not a diagnostic device, medical test, or claim to rep
 - Opening Settings preserves the prior combined outer region and shrinks SimulationWindow by the Settings width.
 - Closing Settings expands SimulationWindow into the released region.
 - Settings never overlays SimulationWindow and is clamped to the active display work area.
-- Language, minimize, maximize/restore, close-settings, and quit are icon-only controls in the top bar. Tooltips and accessible
-  names describe them without consuming permanent label space.
+- Close-settings is the leftmost icon-only control immediately before the application name. Language, minimize,
+  maximize/restore, and quit remain icon-only controls on the right. Tooltips and accessible names describe them without
+  consuming permanent label space.
+- The Simulation group heading uses text only and has no decorative leading icon.
 - Color vision, low vision, and visual field are peer, independently combinable selections in one Simulation group.
 - Every non-None menu item places its name on the first line and an occurrence reference on the second. Direct prevalence is
   shown as a percentage with its population scope. When the symptom has no defensible direct prevalence, the second line uses

@@ -58,7 +58,12 @@ yarn install
 yarn dev
 ```
 
-開発モードではmainのTypeScript watch、Vite renderer、Electronが起動します。DevToolsはテンプレートの既存動作に従って利用できます。
+開発モードではmainのTypeScript watch、Vite renderer、Electronが起動します。
+
+開発時のDevTools:
+
+- DevToolsはデタッチ表示で自動的に開きます
+- `F12`または`Ctrl+Shift+I`（macOSは`Cmd+Option+I`）でトグル可能
 
 ### 品質確認
 
@@ -75,25 +80,18 @@ yarn native:test
 
 ### native build
 
-native buildはElectron buildから独立しています。native sourceを変更した場合は、対象OSでbinaryも更新します。
-
-macOSではGoと、Universal binary生成用のXcode Command Line Tools（`lipo`）が必要です。C/C++やObjective-Cの
-コンパイル、`cgo`は使用しません。
+native buildはElectron buildから独立しています。C/C++、Objective-C、`cgo`、PowerShell、`lipo`は使用せず、
+Goのcross compileと共通Node.jsスクリプトだけでWindows/macOS用binaryを任意の開発OSから生成できます。
 
 ```bash
+yarn native:build
 yarn native:build:mac
-```
-
-`darwin-arm64`、`darwin-amd64`、`darwin-universal` の各 `accessibility_lens_native` を生成します。
-
-Windows nativeのビルドにはGoが必要です。Visual Studio Build Tools、Windows SDK、`cl.exe`は使用しません。
-Windows Graphics Capture、D3D11、HLSL compilerはGo ModulesのbindingからWindows APIを直接呼び出します。
-
-```powershell
 yarn native:build:win
 ```
 
-`accessibility_lens_native.exe` を生成します。
+`native:build`は、`darwin-arm64`、`darwin-amd64`、`darwin-universal`の各`accessibility_lens_native`と、
+Windows x64用`accessibility_lens_native.exe`をまとめて生成します。個別コマンドでは対象binaryだけを生成します。
+Linux nativeはcapture/GPU adapterが未実装のため、現時点では動作しないダミーbinaryを生成しません。
 
 ### Electron buildと配布
 
@@ -112,62 +110,45 @@ nativeだけを同梱・署名します。将来の`dist:linux`もLinux上で実
 
 将来用の `yarn dist:linux` と `yarn release:linux` は保持していますが、Linux native実装が完成するまで正式配布には使用しません。
 
-### macOS署名・公証
+### GitHub への直接リリース (自動アップデート用)
 
-署名・公証付き配布には、electron-builderが使用するApple資格情報を設定してください。
+`electron-builder.yml` の `publish:` に設定したGitHubリポジトリに、ビルド成果物と `latest*.yml`（自動アップデート用メタデータ）を直接アップロードするコマンドです。`releaseType: draft` 設定のため、各コマンドはGitHub上の **同一バージョンのドラフトリリースに集約** されます。全プラットフォームが揃ってからGitHub UIで「Publish release」を押すとユーザーへ配信されます。
+
+- Windows: `yarn release:win`
+- macOS: `yarn release:mac`
+- Linux: `yarn release:linux`
+
+実行前にGitHub Personal Access Token（`public_repo` スコープ）を環境変数 `GH_TOKEN` に設定してください。
+
+```bash
+export GH_TOKEN="ghp_xxxxxxxxxxxxxxxxxxxx"
+```
+
+複数台で各プラットフォームをビルドする場合は、`package.json` の `version` を全マシンで一致させた上で、各マシンで該当する `release:*` を順に実行してください。
+
+### macOS 事前準備: 署名・公証用の環境変数
+
+macOS向けに署名・公証付きビルドを行う場合は、`yarn dist:mac` の実行前に以下の環境変数を設定してください。
 
 ```bash
 export APPLE_ID="your-apple-id@example.com"
 export APPLE_APP_SPECIFIC_PASSWORD="xxxx-xxxx-xxxx-xxxx"
 export APPLE_TEAM_ID="XXXXXXXXXX"
-yarn dist:mac
 ```
 
-### GitHub draft release
+### Windows 事前準備: 開発者モード
 
-`release:win` と `release:mac` は、`electron-builder.yml` に設定された同一versionのGitHub draft releaseへ成果物をアップロードします。実行前に適切な権限を持つ `GH_TOKEN` を設定し、対象OSでrelease gateを完了してください。
+Windowsで署名なしのローカルビルド・配布物を実行、テストする場合は、OSの開発者モードを有効にしてください。
 
-## プロジェクト構造
+1. 設定 → プライバシーとセキュリティ → 開発者向け
+2. 「開発者モード」をオンにする
+3. OSを再起動
 
-```text
-AGENTS.md
-Documents/                    # 詳細仕様のsystem of recordと設計判断
-native/
-  cmd/                        # Go sidecar entry point
-  internal/                   # 共通engine、protocol、Go製OS adapter
-  shaders/                    # HLSL / Metal shader
-  scripts/                    # 独立native build
-  bin/                        # Git管理する完成済みnative binary
-src/
-  main/                       # Electron lifecycle、windows、IPC、services
-  preload/                    # context-isolated API
-  renderer/                   # React、MUI、Zustand、i18n
-  shared/                     # 型、設定、geometry、protocol、reference data
-build/                        # packaging resourcesとmacOS entitlements
-public/                       # icons/assets
-scripts/                      # release helperと一時調査script
+### Windows用アイコンの作成
+
+```bash
+magick public/icon.png -define icon:auto-resize=256,128,96,64,48,32,24,16 public/icon.ico
 ```
-
-作業前に [AGENTS.md](AGENTS.md) と関連する `Documents/` を参照してください。詳細な設計、製品仕様、native interface、capture pipeline、シミュレーション根拠、reference data、localization、build/release、testingは `Documents/` を正とします。
-
-## 現在の検証状況
-
-このワークスペースでは、TypeScript/ESLint、34件のVitest、Go tests、Electron source build、macOS x86_64/arm64/Universal native build、Windows amd64 Go sidecar cross-buildを確認しています。Windows用成果物はC++ DLLを含まないPE32+ x64 executableとして再生成しました。macOS sidecarのGo製ScreenCaptureKit/Metal実装について、権限許可後のnative frame flowも確認しています。900×640物理pixelの領域でcapture約56.2fps、presentation約54.4fps、native平均latency約2.0msでした。
-
-macOS実機のElectron統合状態では、設定ドロップダウンから色覚条件を選択してnative presentation surfaceが表示されること、そのsurfaceがSimulationWindowの移動・サイズ変更へ追従すること、Settingsの右スナップ、および表示面中央のmouse-throughを確認しました。shader出力のpixel正当性、最大化・最小化・終了iconの一連操作、複数モニターは未確認です。
-
-`dist:mac`ではx64/arm64のDMG・ZIPを生成し、両appでUniversal nativeの`755`、x86_64/arm64両slice、Developer ID署名を確認しました。packaged arm64 appは同梱nativeを起動し、終了後にprocessを残しませんでした。公証資格情報が未設定だったためnotarizationは未実施です。
-
-次は対象OS実機での確認が必要です。
-
-- Windows 11実機でのGo製WGC/D3D11/HLSL実行
-- 最大化/復元、最小化/復帰、終了iconの一連操作
-- mixed DPI/Retina、monitor hot-plug、複数refresh rate
-- HLSL/Metal reference-image比較
-- 4K/Retinaを含むFPS、latency、drop、CPU/GPU、memory測定
-- macOS notarizationと公証後のGatekeeper確認、Windows installer実行
-
-実機未確認事項を確認済みとは扱いません。再現可能な手順と最新の区分は [Documents/testing.md](Documents/testing.md) を参照してください。
 
 ## ライセンス
 

@@ -27,9 +27,9 @@ and visual-field review without modifying the application being inspected.
 - `src/preload/`: narrow context-isolated renderer API.
 - `src/renderer/`: React/MUI views, Zustand state, theme, and renderer-only i18n.
 - `src/shared/`: serializable types, normalization, geometry, protocol, presets, and reference data.
-- `native/`: Go sidecar, OS adapters, shaders, independent build scripts, and tracked binaries.
+- `native/`: Go sidecar, OS adapters, shaders, and tracked binaries.
 - `public/` and `build/`: source assets, packaging resources, and macOS entitlements.
-- `scripts/`: release helpers and temporary investigations.
+- `scripts/`: native-build/release helpers and temporary investigations.
 - `Documents/`: detailed specifications, testing records, and architecture decisions.
 
 ## Architecture Boundary
@@ -58,7 +58,7 @@ and visual-field review without modifying the application being inspected.
 - Install/start: `yarn install`, `yarn dev`.
 - Format/lint: `yarn format`, `yarn lint`, `yarn eslint src --max-warnings=0`.
 - Tests: `yarn test`, `yarn native:test`.
-- Native builds: `yarn native:build:mac`, `yarn native:build:win`.
+- Native builds on any host: `yarn native:build`, `yarn native:build:mac`, `yarn native:build:win`.
 - Electron build/package: `yarn build`, `yarn dist:mac`, `yarn dist:win`.
 - Future Linux package command: `yarn dist:linux`; it is not a supported native release.
 - Generated Electron cleanup: `yarn clean`.
@@ -79,7 +79,7 @@ and visual-field review without modifying the application being inspected.
 
 - Shared and platform-specific Go code is under `native/internal/`; HLSL and Metal shader sources are under
   `native/shaders/`.
-- Keep native source, shaders, build scripts, and completed native binaries in Git together.
+- Keep native source, shaders, root build scripts, and completed native binaries in Git together.
 - Do not commit `node_modules`, `dist`, `release`, installers, archives, or Electron build products.
 - Preserve unrelated worktree changes and existing template configuration.
 
