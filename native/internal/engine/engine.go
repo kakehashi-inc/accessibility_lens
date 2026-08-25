@@ -148,7 +148,7 @@ func (e *Engine) initialize(command api.Command) api.Response {
 	if !decode(command.Params, &params) || params.ElectronPID <= 0 {
 		return failure(command, "INVALID_ARGUMENT", command.Method, false, "invalid initialization parameters")
 	}
-	if params.Platform != runtime.GOOS || params.Architecture != runtime.GOARCH {
+	if !matchesRuntime(params.Platform, params.Architecture) {
 		return failure(command, "UNSUPPORTED_ARCHITECTURE", command.Method, false, "platform or architecture mismatch")
 	}
 	capabilities, permission, err := e.adapter.Initialize(params)
@@ -166,6 +166,28 @@ func (e *Engine) initialize(command api.Command) api.Response {
 		"gpuApi":            capabilities.GPUAPI,
 		"permissionGranted": permission,
 	})
+}
+
+func matchesRuntime(platformName string, architecture string) bool {
+	return normalizePlatform(platformName) == runtime.GOOS && normalizeArchitecture(architecture) == runtime.GOARCH
+}
+
+func normalizePlatform(platformName string) string {
+	if platformName == "win32" {
+		return "windows"
+	}
+	return platformName
+}
+
+func normalizeArchitecture(architecture string) string {
+	switch architecture {
+	case "x64":
+		return "amd64"
+	case "ia32":
+		return "386"
+	default:
+		return architecture
+	}
 }
 
 func (e *Engine) shutdown(command api.Command) api.Response {

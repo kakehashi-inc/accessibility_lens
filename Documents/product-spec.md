@@ -7,8 +7,10 @@ accessibility design aid, not a diagnostic device, medical test, or claim to rep
 
 ## Supported systems
 
-- Windows 11 x64 is the Windows target.
-- macOS x86_64 and arm64 are supported; native distribution is Universal 2.
+- Windows 11 x64 is the current Windows target. Windows arm64 is deferred until the WinRT Go module publishes official arm64
+  support.
+- macOS x86_64 and arm64 are supported.
+- Every Windows and macOS package includes only the native engine matching its Electron architecture.
 - Linux is the only deferred platform.
 
 ## SimulationWindow

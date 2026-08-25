@@ -20,7 +20,10 @@ The adapter uses WinRT interop to select a monitor without a picker after applic
 pool and samples the selected monitor subregion in the shader without CPU readback. Electron calls `setContentProtection(true)`
 for its two BrowserWindows, and the native sidecar applies `WDA_EXCLUDEFROMCAPTURE` to its own top-level presentation surface.
 The Electron SimulationWindow handle is passed to the Go adapter so each native surface can be placed immediately below the
-control surface in z-order. The complete WGC/D3D11/HLSL path is implemented in Go; there is no C++ bridge or frame readback.
+control surface in z-order. The native HWND is a layered `WS_EX_TRANSPARENT` window so mouse input passes through to windows in
+other processes; `HTTRANSPARENT` alone is not used because it only continues hit testing within the current thread. The complete
+WGC/D3D11/HLSL path is implemented in Go; there is no C++ bridge or frame readback.
+The HLSL pass draws a clockwise full-screen triangle so it is front-facing under the default D3D11 back-face culling state.
 Frame-pool recreation and device-loss recovery still require Windows hardware verification.
 
 ## macOS

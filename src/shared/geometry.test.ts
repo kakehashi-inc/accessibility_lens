@@ -3,6 +3,7 @@ import {
     intersection,
     isPointInSimulationControl,
     layoutCombinedBounds,
+    resizeFromBottomCorner,
     selectDisplay,
     splitAcrossDisplays,
     union,
@@ -66,11 +67,32 @@ describe('geometry', () => {
         expect(regions[1].physicalScreenBounds).toEqual({ x: 1920, y: 200, width: 560, height: 600 });
     });
 
-    it('accepts input only around the three simulation controls', () => {
+    it('accepts input only around the four simulation controls', () => {
         const bounds = { x: 100, y: 80, width: 900, height: 600 };
         expect(isPointInSimulationControl({ x: 120, y: 100 }, bounds)).toBe(true);
         expect(isPointInSimulationControl({ x: 970, y: 100 }, bounds)).toBe(true);
-        expect(isPointInSimulationControl({ x: 970, y: 650 }, bounds)).toBe(true);
+        expect(isPointInSimulationControl({ x: 110, y: 670 }, bounds)).toBe(true);
+        expect(isPointInSimulationControl({ x: 990, y: 670 }, bounds)).toBe(true);
+        expect(isPointInSimulationControl({ x: 121, y: 670 }, bounds)).toBe(false);
+        expect(isPointInSimulationControl({ x: 979, y: 670 }, bounds)).toBe(false);
         expect(isPointInSimulationControl({ x: 500, y: 300 }, bounds)).toBe(false);
+    });
+
+    it('resizes from either bottom corner while preserving the opposite horizontal edge', () => {
+        const current = { x: 200, y: 100, width: 600, height: 400 };
+        const workArea = { x: 0, y: 0, width: 1200, height: 800 };
+
+        expect(resizeFromBottomCorner(current, { x: 100, y: 100, width: 700, height: 500 }, workArea)).toEqual({
+            x: 100,
+            y: 100,
+            width: 700,
+            height: 500,
+        });
+        expect(resizeFromBottomCorner(current, { x: 200, y: 100, width: 700, height: 500 }, workArea)).toEqual({
+            x: 200,
+            y: 100,
+            width: 700,
+            height: 500,
+        });
     });
 });

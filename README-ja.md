@@ -6,7 +6,9 @@
 
 Accessibility Lens は、デスクトップ上の指定した矩形範囲へ、色覚特性や弱視を想定した視覚条件をリアルタイムに重ねて確認するアクセシビリティ検証用ユーティリティです。Webサイト、デスクトップアプリ、デザイン、文書、プレゼンテーションなど、画面に表示できる内容を対象アプリ自体へ変更を加えず確認できます。開発者だけでなく、デザイナー、アクセシビリティ担当者、品質管理担当者も利用対象です。
 
-シミュレーション範囲は1つです。左上の移動、右上の設定、右下のサイズ変更だけが本アプリの操作に使われ、その他の範囲では背後のアプリをそのまま操作できます。設定画面はシミュレーション範囲の右側に並び、開閉時も対象範囲へ重なりません。
+シミュレーション範囲は1つです。左上の移動、右上の設定、左右下端のサイズ変更だけが本アプリの操作に使われ、
+その他の範囲では背後のアプリをそのまま操作できます。設定画面はシミュレーション範囲の右側に並び、開閉時も
+対象範囲へ重なりません。
 
 色覚、弱視、視野はそれぞれ独立して選択でき、必要に応じて組み合わせられます。「なし」を選んだカテゴリには変換を適用しません。色覚は定義済み条件から選択し、異常3色覚だけ強度を調整できます。弱視と視野には共有しやすい名前付き設定があり、数値を変更すると現在値を引き継いだカスタム設定になります。各選択肢には、対象集団を明示した割合や関連疾患の割合など、影響規模を判断するための参考情報を表示します。
 
@@ -30,7 +32,7 @@ Accessibility Lens は、デスクトップ上の指定した矩形範囲へ、�
 - macOS 12.3以降
   - Intel x86_64
   - Apple Silicon arm64
-  - native engineはUniversal 2 binaryを生成
+  - アプリと同じarchitectureのnative engineを生成
 
 Linuxは将来対応です。テンプレートに存在したLinux packaging/release設定は将来のため保持していますが、Linux native engineは未実装であり、現時点の対応OSには含みません。
 
@@ -89,9 +91,10 @@ yarn native:build:mac
 yarn native:build:win
 ```
 
-`native:build`は、`darwin-arm64`、`darwin-amd64`、`darwin-universal`の各`accessibility_lens_native`と、
-Windows x64用`accessibility_lens_native.exe`をまとめて生成します。個別コマンドでは対象binaryだけを生成します。
-Linux nativeはcapture/GPU adapterが未実装のため、現時点では動作しないダミーbinaryを生成しません。
+`native:build`は、`darwin-x64`、`darwin-arm64`の各`accessibility_lens_native`と、`win32-x64`の
+`accessibility_lens_native.exe`をまとめて生成します。個別コマンドでは対象OSのbinaryだけを生成します。
+Windows arm64は、WinRT Go moduleのarm64正式対応版が公開された後に追加します。Linux nativeはcapture/GPU
+adapterが未実装のため、現時点では動作しないダミーbinaryを生成しません。
 
 ### Electron buildと配布
 
@@ -101,7 +104,9 @@ yarn dist:mac
 yarn dist:win
 ```
 
-macOS配布物にはUniversal nativeとMetal shaderだけを、Windows配布物にはWindows x64 sidecarとHLSL shaderだけを含めます。Electron生成物の `dist/`、`release/`、installer、DMG、ZIP等はGit管理しません。native source、shader、build script、完成済みnative binaryはGit管理します。
+macOSとWindowsの各配布物には、Electronと同じarchitectureのnative sidecar 1本とplatform用shaderだけを含めます。
+Electron生成物の `dist/`、`release/`、installer、DMG、ZIP等はGit管理しません。native source、shader、build
+script、完成済みnative binaryはGit管理します。
 
 配布物は対象OS上で生成します。`dist:win`はWindowsで実行し、Windows用 `.exe`だけを同梱します。Windowsの
 `.exe`はPOSIXの実行permissionに依存しません。`dist:mac`はmacOSで実行し、build時に`755`へ設定したmacOS

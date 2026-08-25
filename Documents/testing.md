@@ -44,20 +44,22 @@ points on dark backgrounds, and fine grid lines on both platforms.
 
 1. Place the simulation over a browser, design tool, Office document, and another desktop app.
 2. Verify click, double-click, right-click, press/release, wheel, scroll, and drag reach the app below.
-3. Verify only Move, Settings, and Resize capture input and that dragging the simulation surface never moves it.
+3. Verify only Move, Settings, and the two lower-corner Resize controls capture input and that dragging the simulation surface
+   never moves it. Verify that each Resize control keeps the opposite horizontal edge fixed.
 4. Move/resize rapidly, cross displays, open/close Settings, maximize/restore, minimize/restore, then quit.
 
 ## Windows 11 native test
 
 Verify WGC initialization, D3D11 device/shader/swap-chain creation, self-exclusion for all owned windows, resize/device-loss
-recovery, Full HD/QHD/4K, 100/125/150/200% scale combinations, monitor hot-plug, and 30/60/120 Hz mixes. Record hardware,
-driver, capture/presentation FPS, p50/p95 latency, drops, CPU, GPU, and memory.
+recovery, Full HD/QHD/4K, 100/125/150/200% scale combinations, monitor hot-plug, and 30/60/120 Hz mixes on x64. Confirm the
+x64 package contains only its matching x64 native engine. Record hardware, driver, capture/presentation FPS, p50/p95 latency,
+drops, CPU, GPU, and memory. Add equivalent arm64 coverage after official WinRT Go module support is released.
 
 ## macOS native test
 
 Verify first-run Screen Recording denial/approval/relaunch, ScreenCaptureKit filter exclusion, IOSurface to Metal without CPU
-readback, Retina/non-Retina mixtures, display hot-plug, Intel native, Apple Silicon native, Universal binary slices, and signed
-package behavior. Record the same performance metrics.
+readback, Retina/non-Retina mixtures, display hot-plug, Intel native, Apple Silicon native, architecture-matched native engine
+contents, and signed package behavior. Record the same performance metrics.
 
 ## Verification language
 
@@ -71,12 +73,10 @@ package behavior. Record the same performance metrics.
 ### Verified or compiled in this workspace
 
 - TypeScript type-check and ESLint complete with zero warnings.
-- 41 Vitest tests and all Go tests pass.
+- 43 Vitest tests and all Go tests pass.
 - Electron source build completes. The retained template Vite deprecation and chunk-size warnings are not source failures.
-- On a macOS arm64 development host, the shared Node.js native builder and both platform-specific commands completed without
-  PowerShell or shell-specific native scripts. Go cross-compiled the Windows x64 and macOS x86_64/arm64 sidecars, and `lipo`
-  recognized both macOS slices in the builder's Universal 2 output. Running the build runner on Windows and Linux hosts remains
-  unverified.
+- On a macOS arm64 development host, the previous shared Node.js native builder and both platform-specific commands completed
+  without PowerShell or shell-specific native scripts. Go cross-compiled the Windows x64 and macOS x86_64/arm64 sidecars.
 - The macOS sidecar initializes ScreenCaptureKit and Metal and exits cleanly when Screen Recording permission is denied.
 - The updated Metal shader, including Gaussian-sigma blur, two-ring glare veil, and neutral visual-field masks, compiled
   successfully during native initialization on macOS arm64. The initialized sidecar also accepted a complete visual-parameter
@@ -94,19 +94,24 @@ package behavior. Record the same performance metrics.
   not used for this shutdown check.
 - The Windows direct-Go WGC/D3D11/HLSL sidecar cross-compiles for amd64 with `CGO_ENABLED=0`; the tracked result is a PE32+ x64
   executable and does not load a project bridge DLL.
+- On a Windows x64 development host, `yarn native:build` produced only the Windows x64, macOS x64, and macOS arm64 sidecars.
+  Their PE/Mach-O headers matched those architectures. An unpacked Windows x64 package contained only the matching native
+  executable and HLSL shader, and the packaged executable's SHA-256 matched the source sidecar.
+- On Windows x64 hardware, WGC capture callbacks and D3D11 swap-chain presentation both ran at approximately 60 FPS with no
+  reported dropped frames after correcting the full-screen triangle winding. This verifies pipeline activity, not shader pixel
+  correctness across the reference images.
+- With an active Windows simulation, `WindowFromPoint` at the simulation center resolved to the VS Code renderer behind the
+  native and Electron surfaces. This verifies cross-process hit-test passthrough without sending a click; the complete mouse
+  event sequence below remains a manual test.
 - Electron development startup created the main process, GPU process, both application renderers, detached DevTools, and the
   native sidecar.
-- `yarn dist:mac` generated x64 and arm64 DMG/ZIP artifacts. Both packaged apps contain only the Universal
-  `darwin-universal/accessibility_lens_native` and Metal shader under their native resource directory. The executable retained
-  mode `0755`, `lipo` reported x86_64 and arm64 slices, and strict deep code-signature verification passed for both apps.
-- The packaged arm64 app launched its packaged native sidecar and quit without residual main, helper, or native processes.
-  Notarization was skipped because notarization credentials were not configured.
-
 ### Unverified
 
-- Windows direct-Go WGC/D3D11/HLSL execution, z-order, exclusion, and cleanup on Windows 11.
+- Windows shader pixel correctness, z-order, exclusion, and cleanup on Windows 11.
+- Windows x64 package contents and Windows arm64 support after the WinRT Go module publishes an official arm64 release.
 - Double-click, right-click, wheel, scroll, and drag passthrough; maximize/restore; minimize/restore; and quit-icon shutdown.
 - Mixed-monitor DPI/Retina behavior, hot-plug recovery, refresh mismatch, and cross-display interactions.
 - Reference-image equality across HLSL and Metal.
-- macOS notarization and post-notarization Gatekeeper assessment; Windows installer execution.
+- Current architecture-specific macOS package contents, signing, notarization, and post-notarization Gatekeeper assessment;
+  Windows installer execution.
 - Full HD/QHD/4K/Retina capture FPS, presentation FPS, latency, drops, CPU, GPU, and memory measurements.

@@ -37,9 +37,7 @@ export class NativeEngineController extends EventEmitter {
     private binaryPath(): string {
         const filename = process.platform === 'win32' ? 'accessibility_lens_native.exe' : 'accessibility_lens_native';
         if (app.isPackaged) {
-            const platformDirectory =
-                process.platform === 'darwin' ? 'darwin-universal' : `${process.platform}-${process.arch}`;
-            return path.join(process.resourcesPath, 'native', platformDirectory, filename);
+            return path.join(process.resourcesPath, 'native', process.platform, filename);
         }
         return path.resolve(__dirname, '../../../native/bin', `${process.platform}-${process.arch}`, filename);
     }

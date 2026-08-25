@@ -12,6 +12,19 @@ function fragmentBody(source: string, marker: string): string {
 }
 
 describe('native shader parity', () => {
+    it('keeps the D3D full-screen triangle front-facing with the default rasterizer state', () => {
+        const declaration = hlsl.match(/const float2 positions\[3\] = \{([^;]+)\};/)?.[1] ?? '';
+        const positions = [...declaration.matchAll(/float2\((-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)\)/g)].map(
+            match => [Number(match[1]), -Number(match[2])]
+        );
+        expect(positions).toHaveLength(3);
+        const [first, second, third] = positions;
+        const signedArea =
+            (second[0] - first[0]) * (third[1] - first[1]) -
+            (second[1] - first[1]) * (third[0] - first[0]);
+        expect(signedArea).toBeGreaterThan(0);
+    });
+
     it('keeps shared color and effect constants aligned', () => {
         const constants = [
             '0.04045',

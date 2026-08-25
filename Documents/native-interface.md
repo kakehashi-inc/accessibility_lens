@@ -8,7 +8,9 @@ Each response echoes `requestId`; unsolicited status/metrics messages use an `ev
 
 Protocol version `1` exposes:
 
-- `initialize`: Electron/native versions, platform, Electron PID, SimulationWindow native identifier, settings snapshot.
+- `initialize`: Electron/native versions, Electron `process.platform` and `process.arch` identifiers, Electron PID,
+  SimulationWindow native identifier, settings snapshot. The native engine normalizes Electron's `win32`/`x64` names to
+  Go's equivalent `windows`/`amd64` runtime names before checking compatibility.
 - `shutdown`: idempotent ordered teardown.
 - `start`, `stop`, `suspend`, `resume`.
 - `setDisplay`: stable display ID, logical/physical bounds, scale factor, refresh rate when known.

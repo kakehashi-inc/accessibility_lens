@@ -57,6 +57,41 @@ func TestProtocolAndLifecycle(t *testing.T) {
 	}
 }
 
+func TestNormalizesElectronRuntimeIdentifiers(t *testing.T) {
+	tests := []struct {
+		name         string
+		platform     string
+		architecture string
+		wantPlatform string
+		wantArch     string
+	}{
+		{name: "Windows x64", platform: "win32", architecture: "x64", wantPlatform: "windows", wantArch: "amd64"},
+		{name: "Windows ia32", platform: "win32", architecture: "ia32", wantPlatform: "windows", wantArch: "386"},
+		{name: "macOS arm64", platform: "darwin", architecture: "arm64", wantPlatform: "darwin", wantArch: "arm64"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := normalizePlatform(test.platform); got != test.wantPlatform {
+				t.Fatalf("normalizePlatform(%q) = %q, want %q", test.platform, got, test.wantPlatform)
+			}
+			if got := normalizeArchitecture(test.architecture); got != test.wantArch {
+				t.Fatalf("normalizeArchitecture(%q) = %q, want %q", test.architecture, got, test.wantArch)
+			}
+		})
+	}
+}
+
+func TestRejectsMismatchedRuntimeIdentifiers(t *testing.T) {
+	instance := New(&fakeAdapter{})
+	response := instance.Handle(command("initialize", api.InitializeParams{
+		Platform: "unsupported", Architecture: "unsupported", ElectronPID: 42,
+	}))
+	if response.OK || response.Error == nil || response.Error.Code != "UNSUPPORTED_ARCHITECTURE" {
+		t.Fatalf("expected UNSUPPORTED_ARCHITECTURE, got %+v", response)
+	}
+}
+
 func TestInitialSimulationUsesNoColorTransformation(t *testing.T) {
 	adapter := &fakeAdapter{}
 	instance := New(adapter)

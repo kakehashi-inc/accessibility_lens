@@ -35,7 +35,14 @@ import (
 	"github.com/kakehashi-inc/accessibility_lens/native/internal/api"
 )
 
-const windowsPresentationClass = "AccessibilityLensPresentation"
+const (
+	windowsPresentationClass   = "AccessibilityLensPresentation"
+	windowsPresentationExStyle = uiwindows.WS_EX_TOPMOST |
+		uiwindows.WS_EX_LAYERED |
+		uiwindows.WS_EX_TRANSPARENT |
+		uiwindows.WS_EX_NOACTIVATE |
+		uiwindows.WS_EX_TOOLWINDOW
+)
 
 type windowsShaderUniforms struct {
 	MatrixRows [12]float32
@@ -241,7 +248,7 @@ func (u *windowsCaptureUnit) initializePipelineLocked() error {
 	width := maxInt32(1, u.windowRect.Right-u.windowRect.Left)
 	height := maxInt32(1, u.windowRect.Bottom-u.windowRect.Top)
 	window, err := uiwindows.CreateWindowEx(
-		uiwindows.WS_EX_TOPMOST|uiwindows.WS_EX_TRANSPARENT|uiwindows.WS_EX_NOACTIVATE|uiwindows.WS_EX_TOOLWINDOW,
+		windowsPresentationExStyle,
 		windowsPresentationClass,
 		"Accessibility Lens Native Surface",
 		uiwindows.WS_POPUP,
@@ -807,9 +814,6 @@ func windowsPresentationWindowProc(
 	wParam foundation.WPARAM,
 	lParam foundation.LPARAM,
 ) foundation.LRESULT {
-	if message == uiwindows.WM_NCHITTEST {
-		return foundation.LRESULT(^uintptr(0))
-	}
 	return uiwindows.DefWindowProc(window, message, wParam, lParam)
 }
 

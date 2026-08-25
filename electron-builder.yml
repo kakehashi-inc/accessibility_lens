@@ -39,10 +39,10 @@ win:
   icon: public/icon.ico
   executableName: accessibility_lens
   extraResources:
-    - from: native/bin/win32-x64/accessibility_lens_native.exe
-      to: native/win32-x64/accessibility_lens_native.exe
+    - from: native/bin/win32-${arch}/accessibility_lens_native.exe
+      to: native/win32/accessibility_lens_native.exe
     - from: native/shaders/accessibility_lens.hlsl
-      to: native/win32-x64/shaders/accessibility_lens.hlsl
+      to: native/win32/shaders/accessibility_lens.hlsl
   target:
     - target: nsis
       arch:
@@ -70,14 +70,14 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   binaries:
-    - Contents/Resources/native/darwin-universal/accessibility_lens_native
+    - Contents/Resources/native/darwin/accessibility_lens_native
   extendInfo:
     NSScreenCaptureUsageDescription: Accessibility Lens needs Screen Recording access to simulate the selected screen region.
   extraResources:
-    - from: native/bin/darwin-universal/accessibility_lens_native
-      to: native/darwin-universal/accessibility_lens_native
+    - from: native/bin/darwin-${arch}/accessibility_lens_native
+      to: native/darwin/accessibility_lens_native
     - from: native/shaders/accessibility_lens.metal
-      to: native/darwin-universal/shaders/accessibility_lens.metal
+      to: native/darwin/shaders/accessibility_lens.metal
   target:
     - target: dmg
       arch:

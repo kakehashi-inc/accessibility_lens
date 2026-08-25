@@ -6,7 +6,9 @@
 
 Accessibility Lens is a desktop utility for reviewing a selected rectangular region under real-time color-vision and low-vision conditions. It can inspect websites, desktop applications, designs, documents, presentations, and other visible content without modifying the application under review. It is intended for designers, accessibility specialists, quality teams, and developers.
 
-There is one simulation region. Only its Move control at the upper left, Settings control at the upper right, and Resize control at the lower right belong to Accessibility Lens; the rest lets you continue using the application underneath. Settings stays beside the simulation region and never covers it when opened or closed.
+There is one simulation region. Only its Move control at the upper left, Settings control at the upper right, and Resize controls
+at both lower corners belong to Accessibility Lens; the rest lets you continue using the application underneath. Settings stays
+beside the simulation region and never covers it when opened or closed.
 
 Color vision, low vision, and visual field are independent choices that can be combined. Selecting None applies no transformation for that category. Color vision uses defined conditions, with adjustable severity only for anomalous trichromacy. Low vision and visual field include shareable named settings; changing a value preserves the current values and turns it into a custom setting. Each choice includes a scoped prevalence, related-condition rate, or other sourced occurrence reference to help teams judge its potential impact.
 
@@ -31,7 +33,7 @@ This application is an accessibility review aid. It is not a medical diagnostic 
 - macOS 12.3 or later
   - Intel x86_64
   - Apple Silicon arm64
-  - Universal 2 native engine output
+  - Architecture-matched native engine output
 
 Linux is planned for the future. The template's existing Linux packaging and release configuration is preserved, but there is no Linux native engine and Linux is not currently a supported system.
 
@@ -90,10 +92,10 @@ yarn native:build:mac
 yarn native:build:win
 ```
 
-`native:build` produces the `darwin-arm64`, `darwin-amd64`, and `darwin-universal` variants of
-`accessibility_lens_native` together with the Windows x64 `accessibility_lens_native.exe`. The platform-specific commands build
-only their requested binaries. The Linux capture/GPU adapter is not implemented, so the build does not emit a nonfunctional
-placeholder Linux binary.
+`native:build` produces the `darwin-x64` and `darwin-arm64` variants of `accessibility_lens_native` together with the
+`win32-x64` variant of `accessibility_lens_native.exe`. The platform-specific commands build only their requested OS binaries.
+Windows arm64 will be added after the WinRT Go module publishes official arm64 support. The Linux capture/GPU adapter is not
+implemented, so the build does not emit a nonfunctional placeholder Linux binary.
 
 ### Electron builds and distribution
 
@@ -103,7 +105,9 @@ yarn dist:mac
 yarn dist:win
 ```
 
-macOS packages contain only the Universal native binary and Metal shader. Windows packages contain only the Windows x64 sidecar and HLSL shader. Electron outputs such as `dist/`, `release/`, installers, DMGs, and ZIP files are not tracked. Native source, shaders, build scripts, and completed native binaries are tracked.
+Each macOS and Windows package contains only the native sidecar matching its Electron architecture together with the platform
+shader. Electron outputs such as `dist/`, `release/`, installers, DMGs, and ZIP files are not tracked. Native source, shaders,
+build scripts, and completed native binaries are tracked.
 
 Build release artifacts on their target OS. Run `dist:win` on Windows; it includes only the Windows `.exe`, whose execution
 does not depend on a POSIX executable bit. Run `dist:mac` on macOS; it packages and signs only the macOS native binary after

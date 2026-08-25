@@ -9,6 +9,7 @@ import {
 import {
     isPointInSimulationControl,
     layoutCombinedBounds,
+    resizeFromBottomCorner,
     selectDisplay,
     splitAcrossDisplays,
     union,
@@ -247,17 +248,7 @@ export class WindowManager {
         const current = this.simulationWindow.getBounds();
         const display = selectDisplay(current, this.getDisplays()) ?? toDisplaySnapshot(screen.getPrimaryDisplay());
         const reservedSettingsWidth = this.settings.window.settingsOpen ? SETTINGS_WINDOW_WIDTH : 0;
-        const maximumWidth = Math.max(
-            MIN_SIMULATION_WIDTH,
-            display.workArea.x + display.workArea.width - current.x - reservedSettingsWidth
-        );
-        const maximumHeight = Math.max(MIN_SIMULATION_HEIGHT, display.workArea.y + display.workArea.height - current.y);
-        const next = {
-            x: current.x,
-            y: current.y,
-            width: Math.min(maximumWidth, Math.max(MIN_SIMULATION_WIDTH, Math.round(requested.width))),
-            height: Math.min(maximumHeight, Math.max(MIN_SIMULATION_HEIGHT, Math.round(requested.height))),
-        };
+        const next = resizeFromBottomCorner(current, requested, display.workArea, reservedSettingsWidth);
         this.applyingLayout = true;
         this.simulationWindow.setBounds(next);
         if (this.settings.window.settingsOpen && this.settingsWindow) {

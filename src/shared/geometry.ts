@@ -14,6 +14,7 @@ export function isPointInSimulationControl(point: Point, windowBounds: Bounds): 
     const move = SIMULATION_CONTROL_LAYOUT.move;
     const settings = SIMULATION_CONTROL_LAYOUT.settings;
     const resize = SIMULATION_CONTROL_LAYOUT.resize;
+    const resizePadding = SIMULATION_CONTROL_LAYOUT.resizeHitPadding;
     const controls: Bounds[] = [
         {
             x: move.left - padding,
@@ -28,13 +29,45 @@ export function isPointInSimulationControl(point: Point, windowBounds: Bounds): 
             height: settings.height + padding * 2,
         },
         {
-            x: windowBounds.width - resize.right - resize.width - padding,
-            y: windowBounds.height - resize.bottom - resize.height - padding,
-            width: resize.width + padding * 2,
-            height: resize.height + padding * 2,
+            x: resize.left - resizePadding,
+            y: windowBounds.height - resize.bottom - resize.height - resizePadding,
+            width: resize.width + resizePadding * 2,
+            height: resize.height + resizePadding * 2,
+        },
+        {
+            x: windowBounds.width - resize.right - resize.width - resizePadding,
+            y: windowBounds.height - resize.bottom - resize.height - resizePadding,
+            width: resize.width + resizePadding * 2,
+            height: resize.height + resizePadding * 2,
         },
     ];
     return controls.some(control => pointInRect(local, control));
+}
+
+export function resizeFromBottomCorner(
+    current: Bounds,
+    requested: Bounds,
+    workArea: Bounds,
+    reservedRightWidth = 0
+): Bounds {
+    const currentRight = current.x + current.width;
+    const requestedRight = requested.x + requested.width;
+    const resizingFromLeft = Math.abs(requestedRight - currentRight) < Math.abs(requested.x - current.x);
+    const maximumHeight = Math.max(MIN_SIMULATION_HEIGHT, workArea.y + workArea.height - current.y);
+    const height = Math.min(maximumHeight, Math.max(MIN_SIMULATION_HEIGHT, Math.round(requested.height)));
+
+    if (resizingFromLeft) {
+        const maximumWidth = Math.max(MIN_SIMULATION_WIDTH, currentRight - workArea.x);
+        const width = Math.min(maximumWidth, Math.max(MIN_SIMULATION_WIDTH, Math.round(requested.width)));
+        return { x: currentRight - width, y: current.y, width, height };
+    }
+
+    const maximumWidth = Math.max(
+        MIN_SIMULATION_WIDTH,
+        workArea.x + workArea.width - current.x - reservedRightWidth
+    );
+    const width = Math.min(maximumWidth, Math.max(MIN_SIMULATION_WIDTH, Math.round(requested.width)));
+    return { x: current.x, y: current.y, width, height };
 }
 
 export function intersection(a: Bounds, b: Bounds): Bounds | null {
