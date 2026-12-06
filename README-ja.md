@@ -29,7 +29,7 @@ Accessibility Lens は、デスクトップ上の指定した矩形範囲へ、�
 ## 対応OS
 
 - Windows 11 x64
-- macOS 12.3以降
+- macOS 13以降
   - Intel x86_64
   - Apple Silicon arm64
   - アプリと同じarchitectureのnative engineを生成

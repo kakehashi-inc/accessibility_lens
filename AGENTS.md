@@ -15,7 +15,7 @@ and visual-field review without modifying the application being inspected.
 
 ## Current Technology
 
-- Node.js 22, Yarn 4, Electron 43, and TypeScript 5.9.
+- Node.js 22, Yarn 4, Electron 45, and TypeScript 5.9.
 - React 19, MUI 9, Zustand 5, i18next, and react-i18next.
 - Vite 8 for renderer builds and TypeScript for main/preload builds.
 - Go Modules for the native sidecar; HLSL on Windows and Metal Shading Language on macOS.

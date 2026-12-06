@@ -30,7 +30,7 @@ This application is an accessibility review aid. It is not a medical diagnostic 
 ## Supported systems
 
 - Windows 11 x64
-- macOS 12.3 or later
+- macOS 13 or later
   - Intel x86_64
   - Apple Silicon arm64
   - Architecture-matched native engine output
